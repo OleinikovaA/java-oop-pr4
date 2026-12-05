@@ -1,10 +1,11 @@
 package ua.edu.sumdu.j2se.pr4;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер-клас із консольним меню для керування компанією та працівниками.
- * Демонструє роботу статичних членів, конструктора копіювання, enum та агрегації.
+ * Драйвер-клас із консольним меню для демонстрації успадкування та поліморфізму.
+ * Зберігає об'єкти базового та похідних класів у єдиній колекції ArrayList.
  */
 public class MainClass {
 
@@ -17,7 +18,7 @@ public class MainClass {
         printHeader();
 
         Scanner scanner = new Scanner(System.in);
-        Company company = initializeCompany(scanner);
+        ArrayList<Employee> employees = new ArrayList<>();
         boolean running = true;
 
         while (running) {
@@ -26,16 +27,16 @@ public class MainClass {
 
             switch (choice) {
                 case "1":
-                    handleCreateEmployee(scanner, company);
+                    handleCreateBaseEmployee(scanner, employees);
                     break;
                 case "2":
-                    handleCopyLastEmployee(company);
+                    handleCreateContractEmployee(scanner, employees);
                     break;
                 case "3":
-                    handlePrintCompanyInfo(company);
+                    handleCreateFullTimeEmployee(scanner, employees);
                     break;
                 case "4":
-                    handlePrintStaticCounter();
+                    handlePrintAllPolymorphic(employees);
                     break;
                 case "5":
                     running = false;
@@ -51,30 +52,13 @@ public class MainClass {
     }
 
     /**
-     * Виводить інформаційну шапку програми (реалізована виключно в драйвері).
+     * Виводить інформаційну шапку програми.
      */
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Практична робота №6: Статичні члени, агрегація, enum");
+        System.out.println("  Практична робота №7: Наслідування, поліморфізм, ArrayList");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
-    }
-
-    /**
-     * Ініціалізує об'єкт компанії з перевіркою введеної назви.
-     *
-     * @param scanner сканер для читання з консолі
-     * @return створений об'єкт {@link Company}
-     */
-    private static Company initializeCompany(Scanner scanner) {
-        while (true) {
-            try {
-                String name = readNonEmptyString(scanner, "Введіть назву компанії: ");
-                return new Company(name);
-            } catch (IllegalArgumentException e) {
-                System.out.println("Помилка: " + e.getMessage());
-            }
-        }
     }
 
     /**
@@ -82,23 +66,20 @@ public class MainClass {
      */
     private static void printMenu() {
         System.out.println("\n=== Головне меню ===");
-        System.out.println("1. Створити нового працівника та додати до компанії");
-        System.out.println("2. Створити копію останнього працівника (конструктор копіювання)");
-        System.out.println("3. Вивести інформацію про компанію та всіх працівників");
-        System.out.println("4. Показати кількість створених об'єктів Employee (static)");
+        System.out.println("1. Створити базового працівника (Employee)");
+        System.out.println("2. Створити контрактного працівника (ContractEmployee)");
+        System.out.println("3. Створити штатного працівника (FullTimeEmployee)");
+        System.out.println("4. Вивести інформацію про всіх працівників (поліморфізм)");
         System.out.println("5. Завершити роботу");
         System.out.print("Ваш вибір: ");
     }
 
     /**
-     * Створює нового працівника з вибором відділу з enum та додає його до компанії.
-     *
-     * @param scanner сканер для читання з консолі
-     * @param company об'єкт компанії (агрегатор)
+     * Створює об'єкт базового класу Employee та додає його до списку.
      */
-    private static void handleCreateEmployee(Scanner scanner, Company company) {
+    private static void handleCreateBaseEmployee(Scanner scanner, ArrayList<Employee> employees) {
         try {
-            System.out.println("\n--- Додавання нового працівника ---");
+            System.out.println("\n--- Новий базовий працівник (Employee) ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
             String position = readNonEmptyString(scanner, "Посада: ");
             Department department = readDepartment(scanner);
@@ -107,64 +88,85 @@ public class MainClass {
             double salary = readDouble(scanner, "Зарплата: ");
 
             Employee employee = new Employee(fullName, position, department, age, experienceYears, salary);
-            company.addEmployee(employee);
-            System.out.println("Працівника успішно додано до компанії '" + company.getCompanyName() + "'!");
+            employees.add(employee);
+            System.out.println("Базового працівника успішно додано!");
         } catch (IllegalArgumentException e) {
-            System.out.println("Помилка валідації даних: " + e.getMessage());
-            System.out.println("Об'єкт не створено. Повернення до меню...");
+            System.out.println("Помилка валідації: " + e.getMessage());
         }
     }
 
     /**
-     * Демонструє роботу конструктора копіювання на останньому доданому працівнику.
-     *
-     * @param company об'єкт компанії
+     * Створює об'єкт похідного класу ContractEmployee та додає його до спільного списку.
      */
-    private static void handleCopyLastEmployee(Company company) {
-        if (company.getStaffSize() == 0) {
-            System.out.println("У компанії ще немає працівників для копіювання.");
+    private static void handleCreateContractEmployee(Scanner scanner, ArrayList<Employee> employees) {
+        try {
+            System.out.println("\n--- Новий контрактний працівник (ContractEmployee) ---");
+            String fullName = readNonEmptyString(scanner, "ПІБ: ");
+            String position = readNonEmptyString(scanner, "Посада: ");
+            Department department = readDepartment(scanner);
+            int age = readInt(scanner, "Вік: ");
+            int experienceYears = readInt(scanner, "Стаж роботи (років): ");
+            double salary = readDouble(scanner, "Місячна оплата за контрактом: ");
+            int contractMonths = readInt(scanner, "Тривалість контракту (місяців, 1-60): ");
+            double hourlyRate = readDouble(scanner, "Погодинна ставка: ");
+
+            Employee contractEmployee = new ContractEmployee(
+                    fullName, position, department, age, experienceYears, salary,
+                    contractMonths, hourlyRate
+            );
+            employees.add(contractEmployee);
+            System.out.println("Контрактного працівника успішно додано!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Створює об'єкт похідного класу FullTimeEmployee та додає його до спільного списку.
+     */
+    private static void handleCreateFullTimeEmployee(Scanner scanner, ArrayList<Employee> employees) {
+        try {
+            System.out.println("\n--- Новий штатний працівник (FullTimeEmployee) ---");
+            String fullName = readNonEmptyString(scanner, "ПІБ: ");
+            String position = readNonEmptyString(scanner, "Посада: ");
+            Department department = readDepartment(scanner);
+            int age = readInt(scanner, "Вік: ");
+            int experienceYears = readInt(scanner, "Стаж роботи (років): ");
+            double salary = readDouble(scanner, "Місячний оклад: ");
+            double annualBonusPercent = readDouble(scanner, "Річна премія (%): ");
+            boolean hasInsurance = readBoolean(scanner, "Наявність медстрахування (true/false): ");
+
+            Employee fullTimeEmployee = new FullTimeEmployee(
+                    fullName, position, department, age, experienceYears, salary,
+                    annualBonusPercent, hasInsurance
+            );
+            employees.add(fullTimeEmployee);
+            System.out.println("Штатного працівника успішно додано!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Демонструє поліморфізм: обходить єдиний список ArrayList<Employee> через посилання
+     * базового типу та викликає перевизначені методи toString() і calculateAnnualIncome().
+     */
+    private static void handlePrintAllPolymorphic(ArrayList<Employee> employees) {
+        System.out.println("\n=== Список усіх працівників (поліморфний вивід) ===");
+        if (employees.isEmpty()) {
+            System.out.println("Список порожній. Спочатку додайте хоча б одного працівника.");
             return;
         }
-        Employee lastEmployee = company.getEmployees().get(company.getStaffSize() - 1);
-        Employee copiedEmployee = new Employee(lastEmployee);
-        company.addEmployee(copiedEmployee);
 
-        System.out.println("Створено копію працівника: " + copiedEmployee);
-        System.out.println("Перевірка рівності (equals): " + lastEmployee.equals(copiedEmployee));
-        System.out.println("Перевірка різних посилань (==): " + (lastEmployee == copiedEmployee));
-    }
-
-    /**
-     * Виводить зведену інформацію про компанію та її працівників.
-     *
-     * @param company об'єкт компанії
-     */
-    private static void handlePrintCompanyInfo(Company company) {
-        System.out.println("\n=== Інформація про компанію ===");
-        System.out.println(company.toString());
-        if (company.getStaffSize() == 0) {
-            System.out.println("Штат компанії поки порожній.");
-            return;
+        double totalAnnualBudget = 0.0;
+        for (int i = 0; i < employees.size(); i++) {
+            Employee emp = employees.get(i);
+            System.out.println((i + 1) + ". [" + emp.getClass().getSimpleName() + "] " + emp.toString());
+            totalAnnualBudget += emp.calculateAnnualIncome();
         }
-        for (int i = 0; i < company.getStaffSize(); i++) {
-            System.out.println((i + 1) + ". " + company.getEmployees().get(i).toString());
-        }
+        System.out.println("Загальний річний фонд оплати праці всіх працівників: " + totalAnnualBudget);
     }
 
-    /**
-     * Виводить значення статичного лічильника створених об'єктів класу Employee.
-     */
-    private static void handlePrintStaticCounter() {
-        System.out.println("Загальна кількість створених об'єктів Employee: "
-                + Employee.getCreatedEmployeesCount());
-    }
-
-    /**
-     * Дозволяє користувачеві обрати відділ із перерахування {@link Department}.
-     *
-     * @param scanner сканер для читання з консолі
-     * @return обраний елемент {@link Department}
-     */
     private static Department readDepartment(Scanner scanner) {
         Department[] departments = Department.values();
         while (true) {
@@ -212,6 +214,20 @@ public class MainClass {
             } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть коректне число.");
             }
+        }
+    }
+
+    private static boolean readBoolean(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = scanner.nextLine().trim().toLowerCase();
+            if ("true".equals(line) || "так".equals(line) || "+".equals(line)) {
+                return true;
+            }
+            if ("false".equals(line) || "ні".equals(line) || "-".equals(line)) {
+                return false;
+            }
+            System.out.println("Помилка! Введіть true або false.");
         }
     }
 }
