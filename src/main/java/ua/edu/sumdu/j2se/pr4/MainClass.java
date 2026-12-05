@@ -1,11 +1,10 @@
 package ua.edu.sumdu.j2se.pr4;
 
-import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер-клас із консольним меню для керування списком працівників
- * та обробкою винятків при введенні даних.
+ * Драйвер-клас із консольним меню для керування компанією та працівниками.
+ * Демонструє роботу статичних членів, конструктора копіювання, enum та агрегації.
  */
 public class MainClass {
 
@@ -15,8 +14,10 @@ public class MainClass {
      * @param args аргументи командного рядка
      */
     public static void main(String[] args) {
+        printHeader();
+
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Employee> employees = new ArrayList<>();
+        Company company = initializeCompany(scanner);
         boolean running = true;
 
         while (running) {
@@ -25,17 +26,23 @@ public class MainClass {
 
             switch (choice) {
                 case "1":
-                    handleCreateEmployee(scanner, employees);
+                    handleCreateEmployee(scanner, company);
                     break;
                 case "2":
-                    handlePrintEmployees(employees);
+                    handleCopyLastEmployee(company);
                     break;
                 case "3":
+                    handlePrintCompanyInfo(company);
+                    break;
+                case "4":
+                    handlePrintStaticCounter();
+                    break;
+                case "5":
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Помилка! Оберіть коректний пункт меню (1, 2 або 3).");
+                    System.out.println("Помилка! Оберіть коректний пункт меню (1-5).");
                     break;
             }
         }
@@ -44,36 +51,64 @@ public class MainClass {
     }
 
     /**
-     * Виводить пункти консольного меню на екран.
+     * Виводить інформаційну шапку програми (реалізована виключно в драйвері).
+     */
+    private static void printHeader() {
+        System.out.println("============================================================");
+        System.out.println("  Практична робота №6: Статичні члени, агрегація, enum");
+        System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
+        System.out.println("============================================================");
+    }
+
+    /**
+     * Ініціалізує об'єкт компанії з перевіркою введеної назви.
+     *
+     * @param scanner сканер для читання з консолі
+     * @return створений об'єкт {@link Company}
+     */
+    private static Company initializeCompany(Scanner scanner) {
+        while (true) {
+            try {
+                String name = readNonEmptyString(scanner, "Введіть назву компанії: ");
+                return new Company(name);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Помилка: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Виводить пункти консольного меню.
      */
     private static void printMenu() {
         System.out.println("\n=== Головне меню ===");
-        System.out.println("1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу");
+        System.out.println("1. Створити нового працівника та додати до компанії");
+        System.out.println("2. Створити копію останнього працівника (конструктор копіювання)");
+        System.out.println("3. Вивести інформацію про компанію та всіх працівників");
+        System.out.println("4. Показати кількість створених об'єктів Employee (static)");
+        System.out.println("5. Завершити роботу");
         System.out.print("Ваш вибір: ");
     }
 
     /**
-     * Зчитує дані працівника, створює об'єкт із перевіркою бізнес-логіки
-     * та обробляє винятки без аварійного завершення програми.
+     * Створює нового працівника з вибором відділу з enum та додає його до компанії.
      *
-     * @param scanner   сканер для читання з консолі
-     * @param employees список працівників
+     * @param scanner сканер для читання з консолі
+     * @param company об'єкт компанії (агрегатор)
      */
-    private static void handleCreateEmployee(Scanner scanner, ArrayList<Employee> employees) {
+    private static void handleCreateEmployee(Scanner scanner, Company company) {
         try {
             System.out.println("\n--- Додавання нового працівника ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
             String position = readNonEmptyString(scanner, "Посада: ");
-            String department = readNonEmptyString(scanner, "Відділ: ");
+            Department department = readDepartment(scanner);
             int age = readInt(scanner, "Вік: ");
             int experienceYears = readInt(scanner, "Стаж роботи (років): ");
             double salary = readDouble(scanner, "Зарплата: ");
 
             Employee employee = new Employee(fullName, position, department, age, experienceYears, salary);
-            employees.add(employee);
-            System.out.println("Працівника успішно додано до списку!");
+            company.addEmployee(employee);
+            System.out.println("Працівника успішно додано до компанії '" + company.getCompanyName() + "'!");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації даних: " + e.getMessage());
             System.out.println("Об'єкт не створено. Повернення до меню...");
@@ -81,28 +116,70 @@ public class MainClass {
     }
 
     /**
-     * Виводить інформацію про всіх створених працівників у консоль.
+     * Демонструє роботу конструктора копіювання на останньому доданому працівнику.
      *
-     * @param employees список працівників
+     * @param company об'єкт компанії
      */
-    private static void handlePrintEmployees(ArrayList<Employee> employees) {
-        System.out.println("\n=== Список працівників ===");
-        if (employees.isEmpty()) {
-            System.out.println("Список порожній. Спочатку додайте хоча б одного працівника.");
+    private static void handleCopyLastEmployee(Company company) {
+        if (company.getStaffSize() == 0) {
+            System.out.println("У компанії ще немає працівників для копіювання.");
             return;
         }
-        for (int i = 0; i < employees.size(); i++) {
-            System.out.println((i + 1) + ". " + employees.get(i).toString());
+        Employee lastEmployee = company.getEmployees().get(company.getStaffSize() - 1);
+        Employee copiedEmployee = new Employee(lastEmployee);
+        company.addEmployee(copiedEmployee);
+
+        System.out.println("Створено копію працівника: " + copiedEmployee);
+        System.out.println("Перевірка рівності (equals): " + lastEmployee.equals(copiedEmployee));
+        System.out.println("Перевірка різних посилань (==): " + (lastEmployee == copiedEmployee));
+    }
+
+    /**
+     * Виводить зведену інформацію про компанію та її працівників.
+     *
+     * @param company об'єкт компанії
+     */
+    private static void handlePrintCompanyInfo(Company company) {
+        System.out.println("\n=== Інформація про компанію ===");
+        System.out.println(company.toString());
+        if (company.getStaffSize() == 0) {
+            System.out.println("Штат компанії поки порожній.");
+            return;
+        }
+        for (int i = 0; i < company.getStaffSize(); i++) {
+            System.out.println((i + 1) + ". " + company.getEmployees().get(i).toString());
         }
     }
 
     /**
-     * Зчитує непорожній рядок з клавіатури.
+     * Виводить значення статичного лічильника створених об'єктів класу Employee.
+     */
+    private static void handlePrintStaticCounter() {
+        System.out.println("Загальна кількість створених об'єктів Employee: "
+                + Employee.getCreatedEmployeesCount());
+    }
+
+    /**
+     * Дозволяє користувачеві обрати відділ із перерахування {@link Department}.
      *
      * @param scanner сканер для читання з консолі
-     * @param prompt  текст підказки
-     * @return непорожній рядок
+     * @return обраний елемент {@link Department}
      */
+    private static Department readDepartment(Scanner scanner) {
+        Department[] departments = Department.values();
+        while (true) {
+            System.out.println("Оберіть відділ:");
+            for (int i = 0; i < departments.length; i++) {
+                System.out.println("  " + (i + 1) + ". " + departments[i].toString());
+            }
+            int choice = readInt(scanner, "Номер відділу (1-" + departments.length + "): ");
+            if (choice >= 1 && choice <= departments.length) {
+                return departments[choice - 1];
+            }
+            System.out.println("Помилка! Оберіть номер від 1 до " + departments.length + ".");
+        }
+    }
+
     private static String readNonEmptyString(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -114,13 +191,6 @@ public class MainClass {
         }
     }
 
-    /**
-     * Зчитує ціле число з обробкою нечислового введення.
-     *
-     * @param scanner сканер для читання з консолі
-     * @param prompt  текст підказки
-     * @return ціле число
-     */
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -133,13 +203,6 @@ public class MainClass {
         }
     }
 
-    /**
-     * Зчитує дійсне число з обробкою нечислового введення.
-     *
-     * @param scanner сканер для читання з консолі
-     * @param prompt  текст підказки
-     * @return дійсне число
-     */
     private static double readDouble(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
