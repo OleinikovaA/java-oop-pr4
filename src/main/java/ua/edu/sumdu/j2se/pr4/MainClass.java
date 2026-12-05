@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер-клас із консольним меню для створення об'єктів 5-класової ієрархії
- * та поліморфної роботи зі спільною колекцією ArrayList.
+ * Драйвер-клас із консольним меню для керування об'єктами 5-класової ієрархії
+ * з автоматичним завантаженням даних із input.txt при старті та збереженням при виході.
  */
 public class MainClass {
+
+    private static final String DATA_FILE = "input.txt";
 
     /**
      * Точка входу в програму.
@@ -17,8 +19,10 @@ public class MainClass {
     public static void main(String[] args) {
         printHeader();
 
+        EmployeeFileStorage storage = new EmployeeFileStorage();
+        ArrayList<Employee> employees = storage.loadFromFile(DATA_FILE);
+
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Employee> employees = new ArrayList<>();
         boolean running = true;
 
         while (running) {
@@ -33,6 +37,7 @@ public class MainClass {
                     handlePrintAllObjects(employees);
                     break;
                 case "3":
+                    storage.saveToFile(employees, DATA_FILE);
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
@@ -50,19 +55,19 @@ public class MainClass {
      */
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Практична робота №8: Розширення ієрархії класів (5 класів)");
+        System.out.println("  Практична робота №9: Ієрархія класів та робота з файлами");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
 
     /**
-     * Виводить головне меню програми згідно з вимогами завдання.
+     * Виводить головне меню програми.
      */
     private static void printMainMenu() {
         System.out.println("\n=== Головне меню ===");
         System.out.println("1. Створити новий об'єкт");
         System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу програми");
+        System.out.println("3. Завершити роботу програми (зі збереженням у файл)");
         System.out.print("Ваш вибір: ");
     }
 
