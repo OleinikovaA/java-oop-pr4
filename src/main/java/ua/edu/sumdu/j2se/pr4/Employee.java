@@ -4,13 +4,16 @@ import java.util.Objects;
 
 /**
  * Клас предметної області, що описує працівника компанії
- * із перевіркою коректності вхідних даних.
+ * із перевіркою вхідних даних, підрахунком створених екземплярів
+ * та підтримкою копіювання.
  */
 public class Employee {
 
+    private static int createdEmployeesCount = 0;
+
     private String fullName;
     private String position;
-    private String department;
+    private Department department;
     private int age;
     private int experienceYears;
     private double salary;
@@ -20,13 +23,13 @@ public class Employee {
      *
      * @param fullName        ПІБ працівника (не може бути порожнім або null)
      * @param position        посада (не може бути порожньою або null)
-     * @param department      відділ (не може бути порожнім або null)
+     * @param department      відділ компанії (не може бути null)
      * @param age             вік працівника (від 16 до 100 років)
      * @param experienceYears стаж роботи у роках (від 0 і менше за вік)
      * @param salary          заробітна плата (не може бути від'ємною)
      * @throws IllegalArgumentException якщо будь-який із параметрів є некоректним
      */
-    public Employee(String fullName, String position, String department,
+    public Employee(String fullName, String position, Department department,
                     int age, int experienceYears, double salary) {
         setFullName(fullName);
         setPosition(position);
@@ -34,6 +37,35 @@ public class Employee {
         setAge(age);
         setExperienceYears(experienceYears);
         setSalary(salary);
+        createdEmployeesCount++;
+    }
+
+    /**
+     * Конструктор копіювання, що створює глибоку копію існуючого працівника.
+     *
+     * @param other об'єкт працівника для копіювання
+     * @throws IllegalArgumentException якщо переданий об'єкт дорівнює null
+     */
+    public Employee(Employee other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Об'єкт для копіювання не може дорівнювати null.");
+        }
+        this.fullName = other.fullName;
+        this.position = other.position;
+        this.department = other.department;
+        this.age = other.age;
+        this.experienceYears = other.experienceYears;
+        this.salary = other.salary;
+        createdEmployeesCount++;
+    }
+
+    /**
+     * Повертає загальну кількість створених об'єктів класу Employee.
+     *
+     * @return кількість створених працівників
+     */
+    public static int getCreatedEmployeesCount() {
+        return createdEmployeesCount;
     }
 
     /**
@@ -81,25 +113,25 @@ public class Employee {
     }
 
     /**
-     * Повертає назву відділу.
+     * Повертає відділ працівника.
      *
-     * @return назва відділу
+     * @return елемент перерахування {@link Department}
      */
-    public String getDepartment() {
+    public Department getDepartment() {
         return department;
     }
 
     /**
-     * Встановлює назву відділу.
+     * Встановлює відділ працівника.
      *
-     * @param department назва відділу
-     * @throws IllegalArgumentException якщо відділ дорівнює null або є порожнім рядком
+     * @param department відділ компанії
+     * @throws IllegalArgumentException якщо відділ дорівнює null
      */
-    public void setDepartment(String department) {
-        if (department == null || department.trim().isEmpty()) {
-            throw new IllegalArgumentException("Відділ не може бути порожнім.");
+    public void setDepartment(Department department) {
+        if (department == null) {
+            throw new IllegalArgumentException("Відділ компанії не може дорівнювати null.");
         }
-        this.department = department.trim();
+        this.department = department;
     }
 
     /**
@@ -179,7 +211,7 @@ public class Employee {
         return "Employee{" +
                 "fullName='" + fullName + '\'' +
                 ", position='" + position + '\'' +
-                ", department='" + department + '\'' +
+                ", department=" + department +
                 ", age=" + age +
                 ", experienceYears=" + experienceYears +
                 ", salary=" + salary +
@@ -200,7 +232,7 @@ public class Employee {
                 && Double.compare(salary, employee.salary) == 0
                 && Objects.equals(fullName, employee.fullName)
                 && Objects.equals(position, employee.position)
-                && Objects.equals(department, employee.department);
+                && department == employee.department;
     }
 
     @Override
