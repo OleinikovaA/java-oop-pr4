@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Модульні тести для перевірки базового класу Employee,
- * його нащадків (ContractEmployee, FullTimeEmployee) та поліморфізму.
+ * Модульні тести для перевірки 5-класової ієрархії працівників,
+ * валідації параметрів та поліморфної поведінки.
  */
 class EmployeeTest {
 
@@ -33,6 +33,14 @@ class EmployeeTest {
         assertThrows(IllegalArgumentException.class, () -> {
             new FullTimeEmployee("Сидоренко Анна", "HR", Department.HR, 28, 4, 25000.0, 150.0, true);
         });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Manager("Коваль Олег", "Head of IT", Department.IT, 38, 12, 70000.0, 15.0, true, 0, 5000.0);
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Intern("Бойко Марія", "Java Intern", Department.IT, 20, 0, 10000.0, 3, 100.0, "", "СумДУ");
+        });
     }
 
     @Test
@@ -45,16 +53,21 @@ class EmployeeTest {
     }
 
     @Test
-    void shouldDemonstratePolymorphismInArrayList() {
+    void shouldDemonstratePolymorphismAcrossAllFiveHierarchyClasses() {
         ArrayList<Employee> staff = new ArrayList<>();
         staff.add(new Employee("Базовий Працівник", "Спеціаліст", Department.MARKETING, 27, 2, 20000.0));
         staff.add(new ContractEmployee("Контрактник", "Консультант", Department.IT, 32, 6, 40000.0, 6, 300.0));
-        staff.add(new FullTimeEmployee("Штатний Працівник", "Тімлід", Department.IT, 35, 10, 50000.0, 20.0, true));
+        staff.add(new FullTimeEmployee("Штатний Працівник", "Розробник", Department.IT, 30, 5, 50000.0, 20.0, true));
+        staff.add(new Manager("Керівник Відділу", "Engineering Manager", Department.IT, 38, 12, 60000.0, 10.0, true, 12, 5000.0));
+        staff.add(new Intern("Стажер Студент", "Junior Java Intern", Department.IT, 20, 0, 12000.0, 3, 120.0, "Штатний Працівник", "СумДУ"));
 
         assertEquals(240000.0, staff.get(0).calculateAnnualIncome());
         assertEquals(240000.0, staff.get(1).calculateAnnualIncome());
         assertEquals(720000.0, staff.get(2).calculateAnnualIncome());
-        assertTrue(staff.get(1).toString().startsWith("ContractEmployee{"));
-        assertTrue(staff.get(2).toString().startsWith("FullTimeEmployee{"));
+        assertEquals(852000.0, staff.get(3).calculateAnnualIncome());
+        assertEquals(36000.0, staff.get(4).calculateAnnualIncome());
+
+        assertTrue(staff.get(3).toString().startsWith("Manager{"));
+        assertTrue(staff.get(4).toString().startsWith("Intern{"));
     }
 }
