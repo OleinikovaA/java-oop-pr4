@@ -12,7 +12,7 @@ class EmployeeTest {
 
     @Test
     void shouldCreateEmployeeWithValidData() {
-        Employee employee = new Employee("Іваненко Іван", "Розробник", Department.IT, 25, 3, 45000.0);
+        Employee employee = new StandardEmployee("Іваненко Іван", "Розробник", Department.IT, 25, 3, 45000.0);
 
         assertEquals("Іваненко Іван", employee.getFullName());
         assertEquals("Розробник", employee.getPosition());
@@ -23,7 +23,7 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Employee("", "Розробник", Department.IT, 25, 3, 45000.0);
+            new StandardEmployee("", "Розробник", Department.IT, 25, 3, 45000.0);
         });
 
         assertThrows(IllegalArgumentException.class, () -> {
@@ -45,7 +45,7 @@ class EmployeeTest {
 
     @Test
     void shouldThrowExceptionWhenInvalidValueInSetter() {
-        Employee employee = new Employee("Іваненко Іван", "Розробник", Department.IT, 25, 3, 45000.0);
+        Employee employee = new StandardEmployee("Іваненко Іван", "Розробник", Department.IT, 25, 3, 45000.0);
 
         assertThrows(IllegalArgumentException.class, () -> employee.setSalary(-500.0));
         assertThrows(IllegalArgumentException.class, () -> employee.setAge(14));
@@ -55,7 +55,7 @@ class EmployeeTest {
     @Test
     void shouldDemonstratePolymorphismAcrossAllFiveHierarchyClasses() {
         ArrayList<Employee> staff = new ArrayList<>();
-        staff.add(new Employee("Базовий Працівник", "Спеціаліст", Department.MARKETING, 27, 2, 20000.0));
+        staff.add(new StandardEmployee("Базовий Працівник", "Спеціаліст", Department.MARKETING, 27, 2, 20000.0));
         staff.add(new ContractEmployee("Контрактник", "Консультант", Department.IT, 32, 6, 40000.0, 6, 300.0));
         staff.add(new FullTimeEmployee("Штатний Працівник", "Розробник", Department.IT, 30, 5, 50000.0, 20.0, true));
         staff.add(new Manager("Керівник Відділу", "Engineering Manager", Department.IT, 38, 12, 60000.0, 10.0, true, 12, 5000.0));

@@ -20,7 +20,7 @@ class CompanyTest {
     @BeforeEach
     void setUp() {
         company = new Company("SumDU Tech Solutions", "Software Engineering", "Суми");
-        company.addNewEmployee(new Employee("Базовий Працівник", "Спеціаліст", Department.MARKETING, 27, 2, 20000.0), 2);
+        company.addNewEmployee(new StandardEmployee("Базовий Працівник", "Спеціаліст", Department.MARKETING, 27, 2, 20000.0), 2);
         company.addNewEmployee(new ContractEmployee("Коваленко Леонід", "Консультант", Department.IT, 32, 6, 40000.0, 6, 300.0), 1);
         company.addNewEmployee(new FullTimeEmployee("Олейнікова Ангеліна", "Java-розробник", Department.IT, 24, 3, 50000.0, 15.0, true), 1);
         company.addNewEmployee(new Manager("Петренко Олександр", "Керівник відділу", Department.IT, 38, 12, 65000.0, 20.0, true, 10, 5000.0), 1);
@@ -43,7 +43,7 @@ class CompanyTest {
 
     @Test
     void shouldRejectInvalidQuantityOrNullEmployee() {
-        Employee emp = new Employee("Іван Іванов", "Тестувальник", Department.IT, 25, 2, 30000.0);
+        Employee emp = new StandardEmployee("Іван Іванов", "Тестувальник", Department.IT, 25, 2, 30000.0);
         assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(emp, 0));
         assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(emp, -3));
         assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(null, 1));
@@ -77,5 +77,22 @@ class CompanyTest {
         assertEquals(company.getUniqueRecordsCount(), loaded.getUniqueRecordsCount());
         assertEquals(company.getTotalEmployeesCount(), loaded.getTotalEmployeesCount());
         assertEquals(company.calculateTotalAnnualBudget(), loaded.calculateTotalAnnualBudget(), 0.01);
+    }
+
+    @Test
+    void shouldSortEmployeesUsingComparableForEmptySingleAndMultipleElements() {
+        Company emptyCompany = new Company("EmptyCorp", "IT", "Суми");
+        assertTrue(emptyCompany.getSortedEmployees().isEmpty());
+
+        emptyCompany.addNewEmployee(new Manager("Яковенко Олег", "Керівник", Department.IT, 40, 15, 70000.0, 20.0, true, 8, 4000.0), 1);
+        assertEquals(1, emptyCompany.getSortedEmployees().size());
+
+        ArrayList<Employee> sorted = company.getSortedEmployees();
+        assertEquals(5, sorted.size());
+        assertEquals("Базовий Працівник", sorted.get(0).getFullName());
+        assertEquals("Коваленко Леонід", sorted.get(1).getFullName());
+        assertEquals("Олейнікова Ангеліна", sorted.get(2).getFullName());
+        assertEquals("Петренко Олександр", sorted.get(3).getFullName());
+        assertEquals("Сидоренко Марія", sorted.get(4).getFullName());
     }
 }

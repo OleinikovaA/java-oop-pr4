@@ -264,6 +264,36 @@ public class Company {
         System.out.println("Сумарний річний бюджет компанії: " + calculateTotalAnnualBudget());
     }
 
+    /**
+     * Повертає новий список працівників, відсортований у природному порядку
+     * за допомогою {@link Comparable} ({@link java.util.Collections#sort}).
+     *
+     * @return відсортований список працівників
+     */
+    public ArrayList<Employee> getSortedEmployees() {
+        ArrayList<Employee> sorted = new ArrayList<>(employees);
+        java.util.Collections.sort(sorted);
+        return sorted;
+    }
+
+    /**
+     * Виводить у консоль відсортовану за ПІБ інформацію про всіх працівників компанії.
+     */
+    public void printSortedCompanyReport() {
+        System.out.println("\n=== Відсортована інформація про всі об'єкти (за ПІБ) ===");
+        ArrayList<Employee> sorted = getSortedEmployees();
+        if (sorted.isEmpty()) {
+            System.out.println("Колекція компанії порожня. Немає об'єктів для сортування.");
+            return;
+        }
+        for (int i = 0; i < sorted.size(); i++) {
+            Employee emp = sorted.get(i);
+            System.out.println((i + 1) + ". [" + emp.getClass().getSimpleName()
+                    + " | " + emp.getEmployeeCategory() + "] " + emp.toString());
+        }
+        System.out.println("Всього відсортовано унікальних позицій: " + sorted.size());
+    }
+
     @Override
     public String toString() {
         return "Company{name='" + name + '\''
