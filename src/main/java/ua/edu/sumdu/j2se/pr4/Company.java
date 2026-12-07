@@ -313,60 +313,51 @@ public class Company {
 
     /**
      * Повертає список працівників, відсортований за розміром зарплати (за зростанням)
-     * з використанням анонімного внутрішнього класу {@link java.util.Comparator}.
+     * з використанням лямбда-виразу {@link java.util.Comparator}.
      *
      * @return відсортований за зарплатою список
      */
     public ArrayList<Employee> getSortedBySalaryAsc() {
-        java.util.Comparator<Employee> salaryComparator = new java.util.Comparator<Employee>() {
-            @Override
-            public int compare(Employee o1, Employee o2) {
-                int salaryCompare = Double.compare(o1.getSalary(), o2.getSalary());
-                if (salaryCompare != 0) {
-                    return salaryCompare;
-                }
-                return o1.compareTo(o2);
+        java.util.Comparator<Employee> salaryComparator = (o1, o2) -> {
+            int salaryCompare = Double.compare(o1.getSalary(), o2.getSalary());
+            if (salaryCompare != 0) {
+                return salaryCompare;
             }
+            return o1.compareTo(o2);
         };
         return getSortedEmployeesBy(salaryComparator);
     }
 
     /**
      * Повертає список працівників, відсортований за віком (за зростанням)
-     * з використанням анонімного внутрішнього класу {@link java.util.Comparator}.
+     * з використанням лямбда-виразу {@link java.util.Comparator}.
      *
      * @return відсортований за віком список
      */
     public ArrayList<Employee> getSortedByAgeAsc() {
-        java.util.Comparator<Employee> ageComparator = new java.util.Comparator<Employee>() {
-            @Override
-            public int compare(Employee o1, Employee o2) {
-                int ageCompare = Integer.compare(o1.getAge(), o2.getAge());
-                if (ageCompare != 0) {
-                    return ageCompare;
-                }
-                return o1.compareTo(o2);
+        java.util.Comparator<Employee> ageComparator = (o1, o2) -> {
+            int ageCompare = Integer.compare(o1.getAge(), o2.getAge());
+            if (ageCompare != 0) {
+                return ageCompare;
             }
+            return o1.compareTo(o2);
         };
         return getSortedEmployeesBy(ageComparator);
     }
 
     /**
      * Повертає список працівників, відсортований за стажем роботи (за спаданням)
-     * з використанням анонімного внутрішнього класу {@link java.util.Comparator}.
+     * з використанням лямбда-виразу {@link java.util.Comparator}.
      *
      * @return відсортований за стажем список
      */
     public ArrayList<Employee> getSortedByExperienceDesc() {
-        java.util.Comparator<Employee> experienceComparator = new java.util.Comparator<Employee>() {
-            @Override
-            public int compare(Employee o1, Employee o2) {
-                int expCompare = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
-                if (expCompare != 0) {
-                    return expCompare;
-                }
-                return o1.compareTo(o2);
+        java.util.Comparator<Employee> experienceComparator = (o1, o2) -> {
+            int expCompare = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
+            if (expCompare != 0) {
+                return expCompare;
             }
+            return o1.compareTo(o2);
         };
         return getSortedEmployeesBy(experienceComparator);
     }
