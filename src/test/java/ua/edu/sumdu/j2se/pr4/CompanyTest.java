@@ -95,4 +95,21 @@ class CompanyTest {
         assertEquals("Петренко Олександр", sorted.get(3).getFullName());
         assertEquals("Сидоренко Марія", sorted.get(4).getFullName());
     }
+
+    @Test
+    void shouldSortEmployeesByMultipleAnonymousComparatorsWithoutMutatingCompany() {
+        ArrayList<Employee> bySalary = company.getSortedBySalaryAsc();
+        assertEquals("Сидоренко Марія", bySalary.get(0).getFullName());
+        assertEquals("Петренко Олександр", bySalary.get(4).getFullName());
+
+        ArrayList<Employee> byAge = company.getSortedByAgeAsc();
+        assertEquals("Сидоренко Марія", byAge.get(0).getFullName());
+        assertEquals("Петренко Олександр", byAge.get(4).getFullName());
+
+        ArrayList<Employee> byExpDesc = company.getSortedByExperienceDesc();
+        assertEquals("Петренко Олександр", byExpDesc.get(0).getFullName());
+        assertEquals("Сидоренко Марія", byExpDesc.get(4).getFullName());
+
+        assertEquals("Базовий Працівник", company.getEmployees().get(0).getFullName());
+    }
 }
