@@ -12,15 +12,116 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 /**
- * Клас для збереження та завантаження колекції об'єктів ієрархії Employee
- * у текстовий файл у форматі з розділювачем ';'.
+ * Клас для збереження та завантаження об'єкта {@link Company} і колекції об'єктів
+ * ієрархії {@link Employee} у текстовий файл у форматі з розділювачем ';'.
  */
 public class EmployeeFileStorage {
 
     private static final String DELIMITER = ";";
 
     /**
-     * Зберігає список працівників у зазначений файл.
+     * Зберігає об'єкт компанії та всіх її працівників із кількістю у файл.
+     *
+     * @param company  об'єкт компанії
+     * @param fileName шлях до файлу
+     */
+    public void saveCompanyToFile(Company company, String fileName) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(fileName), StandardCharsets.UTF_8))) {
+            writer.write("COMPANY" + DELIMITER
+                    + sanitize(company.getName()) + DELIMITER
+                    + sanitize(company.getIndustry()) + DELIMITER
+                    + sanitize(company.getLocation()));
+            writer.newLine();
+
+            ArrayList<Employee> employees = company.getEmployees();
+            ArrayList<Integer> quantities = company.getQuantities();
+
+            for (int i = 0; i < employees.size(); i++) {
+                Employee emp = employees.get(i);
+                int qty = quantities.get(i).intValue();
+                writer.write(serializeEmployeeWithQuantity(emp, qty));
+                writer.newLine();
+            }
+            System.out.println("Дані компанії '" + company.getName() + "' збережено у файл '"
+                    + fileName + "' (" + employees.size() + " позицій).");
+        } catch (IOException e) {
+            System.out.println("Помилка запису у файл '" + fileName + "': " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зчитує об'єкт компанії та всіх її працівників із файлу.
+     * Якщо файл відсутній або не містить рядка COMPANY, повертає компанію за замовчуванням.
+     *
+     * @param fileName шлях до вхідного файлу
+     * @return відновлений об'єкт {@link Company}
+     */
+    public Company loadCompanyFromFile(String fileName) {
+        File file = new File(fileName);
+        if (!file.exists() || !file.isFile()) {
+            System.out.println("Файл '" + fileName + "' не знайдено. Створено компанію за замовчуванням.");
+            return new Company("SumDU Tech Solutions", "Software Engineering", "Суми");
+        }
+
+        Company company = null;
+        ArrayList<Employee> pendingEmployees = new ArrayList<>();
+        ArrayList<Integer> pendingQuantities = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                    continue;
+                }
+                try {
+                    if (trimmed.toUpperCase().startsWith("COMPANY" + DELIMITER)) {
+                        company = deserializeCompany(trimmed);
+                    } else {
+                        int lastDelimiter = trimmed.lastIndexOf(DELIMITER);
+                        if (lastDelimiter == -1) {
+                            throw new IllegalArgumentException("Відсутній розділювач полів");
+                        }
+                        String employeePart = trimmed.substring(0, lastDelimiter);
+                        String quantityPart = trimmed.substring(lastDelimiter + 1).trim();
+                        int quantity = parseIntField(quantityPart, "кількість");
+                        Employee emp = deserializeEmployee(employeePart);
+                        pendingEmployees.add(emp);
+                        pendingQuantities.add(Integer.valueOf(quantity));
+                    }
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Помилка у рядку #" + lineNumber + " файлу '" + fileName
+                            + "': " + e.getMessage() + " (рядок пропущено)");
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Помилка читання файлу '" + fileName + "': " + e.getMessage());
+        }
+
+        if (company == null) {
+            company = new Company("SumDU Tech Solutions", "Software Engineering", "Суми");
+        }
+
+        for (int i = 0; i < pendingEmployees.size(); i++) {
+            try {
+                company.addNewEmployee(pendingEmployees.get(i), pendingQuantities.get(i).intValue());
+            } catch (IllegalArgumentException e) {
+                System.out.println("Помилка додавання запису до компанії: " + e.getMessage());
+            }
+        }
+
+        System.out.println("Із файлу '" + fileName + "' завантажено компанію '" + company.getName()
+                + "' (унікальних позицій: " + company.getUniqueRecordsCount()
+                + ", всього працівників: " + company.getTotalEmployeesCount() + ").");
+        return company;
+    }
+
+    /**
+     * Зберігає список працівників у зазначений файл (сумісність із ПР №9).
      *
      * @param employees колекція об'єктів ієрархії Employee
      * @param fileName  шлях до файлу для збереження
@@ -40,8 +141,7 @@ public class EmployeeFileStorage {
     }
 
     /**
-     * Зчитує об'єкти ієрархії Employee із зазначеного файлу.
-     * Некоректні рядки пропускаються з виведенням повідомлення про помилку.
+     * Зчитує об'єкти ієрархії Employee із зазначеного файлу (сумісність із ПР №9).
      *
      * @param fileName шлях до вхідного файлу
      * @return список відновлених об'єктів
@@ -81,12 +181,18 @@ public class EmployeeFileStorage {
         return employees;
     }
 
-    /**
-     * Серіалізує окремий об'єкт ієрархії у рядок із типом та атрибутами.
-     *
-     * @param emp об'єкт працівника
-     * @return рядкове представлення для запису у файл
-     */
+    private Company deserializeCompany(String line) {
+        String[] parts = line.split(DELIMITER, -1);
+        if (parts.length != 4) {
+            throw new IllegalArgumentException("Очікувалося 4 поля для запису COMPANY");
+        }
+        return new Company(parts[1].trim(), parts[2].trim(), parts[3].trim());
+    }
+
+    private String serializeEmployeeWithQuantity(Employee emp, int quantity) {
+        return serializeEmployee(emp) + DELIMITER + quantity;
+    }
+
     private String serializeEmployee(Employee emp) {
         String baseFields = sanitize(emp.getFullName()) + DELIMITER
                 + sanitize(emp.getPosition()) + DELIMITER
@@ -126,13 +232,6 @@ public class EmployeeFileStorage {
         return "EMPLOYEE" + DELIMITER + baseFields;
     }
 
-    /**
-     * Відновлює конкретний об'єкт ієрархії з рядка файлу.
-     *
-     * @param line рядок із даними об'єкта
-     * @return створений об'єкт відповідного класу
-     * @throws IllegalArgumentException якщо формат рядка або значення атрибутів некоректні
-     */
     private Employee deserializeEmployee(String line) {
         String[] parts = line.split(DELIMITER, -1);
         if (parts.length < 7) {
