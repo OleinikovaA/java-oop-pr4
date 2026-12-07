@@ -1,0 +1,81 @@
+package ua.edu.sumdu.j2se.pr4;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Модульні тести для класу-контейнера {@link Company}, агрегації з кількістю,
+ * методів пошуку та збереження компанії у файл.
+ */
+class CompanyTest {
+
+    private Company company;
+
+    @BeforeEach
+    void setUp() {
+        company = new Company("SumDU Tech Solutions", "Software Engineering", "Суми");
+        company.addNewEmployee(new Employee("Базовий Працівник", "Спеціаліст", Department.MARKETING, 27, 2, 20000.0), 2);
+        company.addNewEmployee(new ContractEmployee("Коваленко Леонід", "Консультант", Department.IT, 32, 6, 40000.0, 6, 300.0), 1);
+        company.addNewEmployee(new FullTimeEmployee("Олейнікова Ангеліна", "Java-розробник", Department.IT, 24, 3, 50000.0, 15.0, true), 1);
+        company.addNewEmployee(new Manager("Петренко Олександр", "Керівник відділу", Department.IT, 38, 12, 65000.0, 20.0, true, 10, 5000.0), 1);
+        company.addNewEmployee(new Intern("Сидоренко Марія", "Стажер Java", Department.HR, 20, 0, 12000.0, 3, 120.0, "Олейнікова Ангеліна", "СумДУ"), 3);
+    }
+
+    @Test
+    void shouldIncrementQuantityWhenAddingDuplicateEmployee() {
+        assertEquals(5, company.getUniqueRecordsCount());
+        assertEquals(8, company.getTotalEmployeesCount());
+
+        Employee duplicateIntern = new Intern("Сидоренко Марія", "Стажер Java", Department.HR,
+                20, 0, 12000.0, 3, 120.0, "Олейнікова Ангеліна", "СумДУ");
+        company.addNewEmployee(duplicateIntern, 2);
+
+        assertEquals(5, company.getUniqueRecordsCount());
+        assertEquals(10, company.getTotalEmployeesCount());
+        assertEquals(5, company.getQuantityAt(4));
+    }
+
+    @Test
+    void shouldRejectInvalidQuantityOrNullEmployee() {
+        Employee emp = new Employee("Іван Іванов", "Тестувальник", Department.IT, 25, 2, 30000.0);
+        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(emp, 0));
+        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(emp, -3));
+        assertThrows(IllegalArgumentException.class, () -> company.addNewEmployee(null, 1));
+    }
+
+    @Test
+    void shouldSearchInCompanyWithoutMutatingCollections() {
+        ArrayList<Employee> byName = company.searchByFullName("олейнікова");
+        assertEquals(1, byName.size());
+
+        ArrayList<Employee> byDept = company.searchByDepartment(Department.IT);
+        assertEquals(3, byDept.size());
+
+        ArrayList<Employee> bySalary = company.searchBySalaryRange(20000.0, 50000.0);
+        assertEquals(3, bySalary.size());
+
+        ArrayList<Employee> managers = company.searchByClassType(Manager.class);
+        assertEquals(1, managers.size());
+        assertEquals(5, company.getUniqueRecordsCount());
+    }
+
+    @Test
+    void shouldSaveAndLoadCompanyWithQuantitiesFromFile(@TempDir Path tempDir) {
+        Path file = tempDir.resolve("company_input.txt");
+        EmployeeFileStorage storage = new EmployeeFileStorage();
+
+        storage.saveCompanyToFile(company, file.toString());
+        Company loaded = storage.loadCompanyFromFile(file.toString());
+
+        assertEquals(company, loaded);
+        assertEquals(company.getUniqueRecordsCount(), loaded.getUniqueRecordsCount());
+        assertEquals(company.getTotalEmployeesCount(), loaded.getTotalEmployeesCount());
+        assertEquals(company.calculateTotalAnnualBudget(), loaded.calculateTotalAnnualBudget(), 0.01);
+    }
+}
