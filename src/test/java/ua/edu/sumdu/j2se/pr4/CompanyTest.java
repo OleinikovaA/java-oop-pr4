@@ -112,4 +112,24 @@ class CompanyTest {
 
         assertEquals("Базовий Працівник", company.getEmployees().get(0).getFullName());
     }
+
+    @Test
+    void shouldHandleEdgeCasesForLambdaComparators() {
+        Company edgeCompany = new Company("EdgeCorp", "IT", "Суми");
+        assertTrue(edgeCompany.getSortedBySalaryAsc().isEmpty());
+        assertTrue(edgeCompany.getSortedByAgeAsc().isEmpty());
+        assertTrue(edgeCompany.getSortedByExperienceDesc().isEmpty());
+
+        Employee empB = new StandardEmployee("Бондаренко Ірина", "Аналітик", Department.IT, 30, 5, 45000.0);
+        Employee empA = new StandardEmployee("Авраменко Дмитро", "Розробник", Department.IT, 30, 5, 45000.0);
+
+        edgeCompany.addNewEmployee(empB, 1);
+        assertEquals(1, edgeCompany.getSortedBySalaryAsc().size());
+
+        edgeCompany.addNewEmployee(empA, 1);
+        ArrayList<Employee> equalFieldsSorted = edgeCompany.getSortedBySalaryAsc();
+        assertEquals(2, equalFieldsSorted.size());
+        assertEquals("Авраменко Дмитро", equalFieldsSorted.get(0).getFullName());
+        assertEquals("Бондаренко Ірина", equalFieldsSorted.get(1).getFullName());
+    }
 }
