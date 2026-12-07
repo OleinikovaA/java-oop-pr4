@@ -294,6 +294,104 @@ public class Company {
         System.out.println("Всього відсортовано унікальних позицій: " + sorted.size());
     }
 
+    /**
+     * Повертає список працівників, відсортований за допомогою переданого {@link Comparator},
+     * не змінюючи внутрішні колекції компанії.
+     *
+     * @param comparator компаратор для порівняння об'єктів {@link Employee}
+     * @return новий відсортований список працівників
+     */
+    public ArrayList<Employee> getSortedEmployeesBy(java.util.Comparator<Employee> comparator) {
+        ArrayList<Employee> sorted = new ArrayList<>(employees);
+        if (comparator != null) {
+            java.util.Collections.sort(sorted, comparator);
+        } else {
+            java.util.Collections.sort(sorted);
+        }
+        return sorted;
+    }
+
+    /**
+     * Повертає список працівників, відсортований за розміром зарплати (за зростанням)
+     * з використанням анонімного внутрішнього класу {@link java.util.Comparator}.
+     *
+     * @return відсортований за зарплатою список
+     */
+    public ArrayList<Employee> getSortedBySalaryAsc() {
+        java.util.Comparator<Employee> salaryComparator = new java.util.Comparator<Employee>() {
+            @Override
+            public int compare(Employee o1, Employee o2) {
+                int salaryCompare = Double.compare(o1.getSalary(), o2.getSalary());
+                if (salaryCompare != 0) {
+                    return salaryCompare;
+                }
+                return o1.compareTo(o2);
+            }
+        };
+        return getSortedEmployeesBy(salaryComparator);
+    }
+
+    /**
+     * Повертає список працівників, відсортований за віком (за зростанням)
+     * з використанням анонімного внутрішнього класу {@link java.util.Comparator}.
+     *
+     * @return відсортований за віком список
+     */
+    public ArrayList<Employee> getSortedByAgeAsc() {
+        java.util.Comparator<Employee> ageComparator = new java.util.Comparator<Employee>() {
+            @Override
+            public int compare(Employee o1, Employee o2) {
+                int ageCompare = Integer.compare(o1.getAge(), o2.getAge());
+                if (ageCompare != 0) {
+                    return ageCompare;
+                }
+                return o1.compareTo(o2);
+            }
+        };
+        return getSortedEmployeesBy(ageComparator);
+    }
+
+    /**
+     * Повертає список працівників, відсортований за стажем роботи (за спаданням)
+     * з використанням анонімного внутрішнього класу {@link java.util.Comparator}.
+     *
+     * @return відсортований за стажем список
+     */
+    public ArrayList<Employee> getSortedByExperienceDesc() {
+        java.util.Comparator<Employee> experienceComparator = new java.util.Comparator<Employee>() {
+            @Override
+            public int compare(Employee o1, Employee o2) {
+                int expCompare = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
+                if (expCompare != 0) {
+                    return expCompare;
+                }
+                return o1.compareTo(o2);
+            }
+        };
+        return getSortedEmployeesBy(experienceComparator);
+    }
+
+    /**
+     * Виводить у консоль відсортовану за вказаним компаратором інформацію про всіх працівників.
+     *
+     * @param comparator    анонімний компаратор для сортування
+     * @param criterionName назва обраного критерію сортування
+     */
+    public void printSortedCompanyReportBy(java.util.Comparator<Employee> comparator, String criterionName) {
+        System.out.println("\n=== Відсортована інформація про всі об'єкти (" + criterionName + ") ===");
+        ArrayList<Employee> sorted = getSortedEmployeesBy(comparator);
+        if (sorted.isEmpty()) {
+            System.out.println("Колекція компанії порожня. Немає об'єктів для сортування.");
+            return;
+        }
+        for (int i = 0; i < sorted.size(); i++) {
+            Employee emp = sorted.get(i);
+            System.out.println((i + 1) + ". [" + emp.getClass().getSimpleName()
+                    + " | " + emp.getEmployeeCategory() + "] " + emp.toString());
+        }
+        System.out.println("Всього відсортовано унікальних позицій: " + sorted.size());
+    }
+
     @Override
     public String toString() {
         return "Company{name='" + name + '\''
