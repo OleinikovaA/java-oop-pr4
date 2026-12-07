@@ -1,11 +1,13 @@
 package ua.edu.sumdu.j2se.pr4;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
  * Драйвер-клас із консольним меню для керування компанією ({@link Company}),
- * додавання працівників із кількістю, пошуку, сортування через {@link Comparable} та збереження у файл.
+ * додавання працівників із кількістю, пошуку, сортування через анонімні {@link Comparator}
+ * та збереження у файл.
  */
 public class MainClass {
 
@@ -40,7 +42,7 @@ public class MainClass {
                     company.printCompanyReport();
                     break;
                 case "4":
-                    company.printSortedCompanyReport();
+                    handleSortMenu(scanner, company);
                     break;
                 case "5":
                     storage.saveCompanyToFile(company, DATA_FILE);
@@ -58,7 +60,7 @@ public class MainClass {
 
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Практична робота №13: Abstract classes, interfaces, Comparable");
+        System.out.println("  Практична робота №14: Inner classes, interface Comparator");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
@@ -71,6 +73,82 @@ public class MainClass {
         System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
         System.out.println("5. Завершити роботу програми (зі збереженням у файл)");
         System.out.print("Ваш вибір: ");
+    }
+
+    /**
+     * Підменю вибору критерію сортування з використанням анонімних внутрішніх класів
+     * {@link Comparator} без застосування лямбда-виразів.
+     *
+     * @param scanner сканер для зчитування вибору користувача
+     * @param company об'єкт компанії
+     */
+    private static void handleSortMenu(Scanner scanner, Company company) {
+        if (company.getUniqueRecordsCount() == 0) {
+            System.out.println("Колекція компанії порожня. Немає об'єктів для сортування.");
+            return;
+        }
+
+        while (true) {
+            System.out.println("\n--- Оберіть критерій сортування ---");
+            System.out.println("1. Сортувати за зарплатою (від меншої до більшої)");
+            System.out.println("2. Сортувати за віком працівника (від молодших до старших)");
+            System.out.println("3. Сортувати за стажем роботи (від більшого до меншого)");
+            System.out.println("4. Сортувати за ПІБ (природний порядок Comparable)");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Ваш вибір: ");
+
+            String sortChoice = scanner.nextLine().trim();
+            switch (sortChoice) {
+                case "1":
+                    Comparator<Employee> bySalaryComparator = new Comparator<Employee>() {
+                        @Override
+                        public int compare(Employee o1, Employee o2) {
+                            int result = Double.compare(o1.getSalary(), o2.getSalary());
+                            if (result != 0) {
+                                return result;
+                            }
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    company.printSortedCompanyReportBy(bySalaryComparator, "за зарплатою за зростанням");
+                    break;
+                case "2":
+                    Comparator<Employee> byAgeComparator = new Comparator<Employee>() {
+                        @Override
+                        public int compare(Employee o1, Employee o2) {
+                            int result = Integer.compare(o1.getAge(), o2.getAge());
+                            if (result != 0) {
+                                return result;
+                            }
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    company.printSortedCompanyReportBy(byAgeComparator, "за віком за зростанням");
+                    break;
+                case "3":
+                    Comparator<Employee> byExperienceComparator = new Comparator<Employee>() {
+                        @Override
+                        public int compare(Employee o1, Employee o2) {
+                            int result = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
+                            if (result != 0) {
+                                return result;
+                            }
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    company.printSortedCompanyReportBy(byExperienceComparator, "за стажем за спаданням");
+                    break;
+                case "4":
+                    company.printSortedCompanyReport();
+                    break;
+                case "0":
+                    System.out.println("Повернення до головного меню...");
+                    return;
+                default:
+                    System.out.println("Помилка! Оберіть пункт від 0 до 4.");
+                    break;
+            }
+        }
     }
 
     private static void handleSearchMenu(Scanner scanner, Company company) {
