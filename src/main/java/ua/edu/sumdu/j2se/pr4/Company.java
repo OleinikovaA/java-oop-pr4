@@ -1,0 +1,295 @@
+package ua.edu.sumdu.j2se.pr4;
+
+import java.util.ArrayList;
+import java.util.Objects;
+
+/**
+ * Клас-контейнер (агрегація), що представляє компанію та зберігає колекцію працівників
+ * ієрархії {@link Employee} разом із кількістю штатних одиниць для кожної позиції.
+ */
+public class Company {
+
+    private String name;
+    private String industry;
+    private String location;
+    private final ArrayList<Employee> employees;
+    private final ArrayList<Integer> quantities;
+
+    /**
+     * Конструктор із параметрами для створення компанії.
+     *
+     * @param name     назва компанії
+     * @param industry галузь діяльності
+     * @param location місто / локація головного офісу
+     */
+    public Company(String name, String industry, String location) {
+        setName(name);
+        setIndustry(industry);
+        setLocation(location);
+        this.employees = new ArrayList<>();
+        this.quantities = new ArrayList<>();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Назва компанії не може бути порожньою");
+        }
+        this.name = name.trim();
+    }
+
+    public String getIndustry() {
+        return industry;
+    }
+
+    public void setIndustry(String industry) {
+        if (industry == null || industry.trim().isEmpty()) {
+            throw new IllegalArgumentException("Галузь компанії не може бути порожньою");
+        }
+        this.industry = industry.trim();
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        if (location == null || location.trim().isEmpty()) {
+            throw new IllegalArgumentException("Локація компанії не може бути порожньою");
+        }
+        this.location = location.trim();
+    }
+
+    /**
+     * Повертає копію списку унікальних записів працівників.
+     *
+     * @return список працівників
+     */
+    public ArrayList<Employee> getEmployees() {
+        return new ArrayList<>(employees);
+    }
+
+    /**
+     * Повертає копію списку кількостей (клас-обгортка {@link Integer}) для кожного запису.
+     *
+     * @return список кількостей
+     */
+    public ArrayList<Integer> getQuantities() {
+        return new ArrayList<>(quantities);
+    }
+
+    /**
+     * Повертає кількість унікальних записів у колекції компанії.
+     *
+     * @return розмір колекції
+     */
+    public int getUniqueRecordsCount() {
+        return employees.size();
+    }
+
+    /**
+     * Повертає загальну кількість працівників з урахуванням усіх штатних одиниць.
+     *
+     * @return сумарна кількість працівників
+     */
+    public int getTotalEmployeesCount() {
+        int total = 0;
+        for (int i = 0; i < quantities.size(); i++) {
+            Integer qty = quantities.get(i);
+            total += qty.intValue();
+        }
+        return total;
+    }
+
+    /**
+     * Повертає кількість для конкретного запису за індексом.
+     *
+     * @param index індекс у колекції
+     * @return кількість одиниць
+     */
+    public int getQuantityAt(int index) {
+        return quantities.get(index).intValue();
+    }
+
+    /**
+     * Додає працівника до компанії із зазначеною кількістю.
+     * Якщо ідентичний об'єкт уже є в колекції, збільшує його кількість.
+     *
+     * @param emp      об'єкт ієрархії {@link Employee}
+     * @param quantity кількість працівників (має бути додатною)
+     */
+    public void addNewEmployee(Employee emp, int quantity) {
+        if (emp == null) {
+            throw new IllegalArgumentException("Об'єкт працівника не може бути null");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Кількість працівників має бути більшою за 0");
+        }
+
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees.get(i).equals(emp)) {
+                Integer currentQty = quantities.get(i);
+                quantities.set(i, Integer.valueOf(currentQty.intValue() + quantity));
+                return;
+            }
+        }
+
+        employees.add(emp);
+        quantities.add(Integer.valueOf(quantity));
+    }
+
+    /**
+     * Виконує пошук працівників за частковим збігом ПІБ без урахування регістру.
+     * Не змінює внутрішні колекції компанії.
+     *
+     * @param query рядок для пошуку в ПІБ
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchByFullName(String query) {
+        ArrayList<Employee> results = new ArrayList<>();
+        if (query == null || query.trim().isEmpty()) {
+            return results;
+        }
+        String normalizedQuery = query.trim().toLowerCase();
+        for (int i = 0; i < employees.size(); i++) {
+            Employee current = employees.get(i);
+            if (current.getFullName().toLowerCase().contains(normalizedQuery)) {
+                results.add(current);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Виконує пошук працівників за відділом.
+     * Не змінює внутрішні колекції компанії.
+     *
+     * @param department цільовий відділ
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchByDepartment(Department department) {
+        ArrayList<Employee> results = new ArrayList<>();
+        if (department == null) {
+            return results;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee current = employees.get(i);
+            if (current.getDepartment() == department) {
+                results.add(current);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Виконує пошук працівників у заданому діапазоні заробітної плати.
+     * Не змінює внутрішні колекції компанії.
+     *
+     * @param minSalary мінімальна зарплата
+     * @param maxSalary максимальна зарплата
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchBySalaryRange(double minSalary, double maxSalary) {
+        ArrayList<Employee> results = new ArrayList<>();
+        if (minSalary > maxSalary) {
+            return results;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee current = employees.get(i);
+            double salary = current.getSalary();
+            if (salary >= minSalary && salary <= maxSalary) {
+                results.add(current);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Виконує пошук працівників конкретного класу ієрархії.
+     * Не змінює внутрішні колекції компанії.
+     *
+     * @param targetClass клас з ієрархії {@link Employee}
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchByClassType(Class<? extends Employee> targetClass) {
+        ArrayList<Employee> results = new ArrayList<>();
+        if (targetClass == null) {
+            return results;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee current = employees.get(i);
+            if (current.getClass() == targetClass) {
+                results.add(current);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Обчислює сумарний річний бюджет фонду оплати праці з урахуванням кількості працівників.
+     *
+     * @return загальний річний бюджет компанії
+     */
+    public double calculateTotalAnnualBudget() {
+        double totalBudget = 0.0;
+        for (int i = 0; i < employees.size(); i++) {
+            Employee emp = employees.get(i);
+            int qty = quantities.get(i).intValue();
+            totalBudget += emp.calculateAnnualIncome() * qty;
+        }
+        return totalBudget;
+    }
+
+    /**
+     * Виводить у консоль інформацію про компанію та всіх її працівників із кількістю.
+     */
+    public void printCompanyReport() {
+        System.out.println("\n=== Інформація про компанію ===");
+        System.out.println("Назва: " + name + " | Галузь: " + industry + " | Локація: " + location);
+        if (employees.isEmpty()) {
+            System.out.println("У компанії ще немає зареєстрованих працівників.");
+            return;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            Employee emp = employees.get(i);
+            int qty = quantities.get(i).intValue();
+            System.out.println((i + 1) + ". [Кількість: " + qty + "] [" + emp.getClass().getSimpleName() + "] "
+                    + emp.toString());
+        }
+        System.out.println("Унікальних позицій: " + getUniqueRecordsCount()
+                + " | Всього працівників: " + getTotalEmployeesCount());
+        System.out.println("Сумарний річний бюджет компанії: " + calculateTotalAnnualBudget());
+    }
+
+    @Override
+    public String toString() {
+        return "Company{name='" + name + '\''
+                + ", industry='" + industry + '\''
+                + ", location='" + location + '\''
+                + ", uniqueRecords=" + employees.size()
+                + ", totalEmployees=" + getTotalEmployeesCount()
+                + '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Company company = (Company) o;
+        return Objects.equals(name, company.name)
+                && Objects.equals(industry, company.industry)
+                && Objects.equals(location, company.location);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, industry, location);
+    }
+}
