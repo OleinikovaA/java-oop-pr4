@@ -3,9 +3,10 @@ package ua.edu.sumdu.j2se.pr4;
 import java.util.Objects;
 
 /**
- * Базовий клас предметної області, що описує працівника компанії.
+ * Абстрактний базовий клас, що описує загальні характеристики працівника компанії
+ * та визначає природний порядок сортування за ПІБ ({@link Comparable}).
  */
-public class Employee {
+public abstract class Employee implements Comparable<Employee> {
 
     private String fullName;
     private String position;
@@ -15,15 +16,14 @@ public class Employee {
     private double salary;
 
     /**
-     * Конструктор з параметрами для створення працівника з валідацією полів.
+     * Конструктор із параметрами для ініціалізації базових полів працівника.
      *
      * @param fullName        ПІБ працівника
      * @param position        посада
-     * @param department      відділ компанії
-     * @param age             вік працівника (16–100 років)
+     * @param department      відділ ({@link Department})
+     * @param age             вік (16–100 років)
      * @param experienceYears стаж роботи у роках
-     * @param salary          місячна ставка / базова зарплата
-     * @throws IllegalArgumentException якщо будь-який із параметрів є некоректним
+     * @param salary          місячна заробітна плата
      */
     public Employee(String fullName, String position, Department department,
                     int age, int experienceYears, double salary) {
@@ -33,24 +33,6 @@ public class Employee {
         setAge(age);
         setExperienceYears(experienceYears);
         setSalary(salary);
-    }
-
-    /**
-     * Конструктор копіювання.
-     *
-     * @param other об'єкт працівника для копіювання
-     * @throws IllegalArgumentException якщо переданий об'єкт дорівнює null
-     */
-    public Employee(Employee other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Об'єкт для копіювання не може дорівнювати null.");
-        }
-        this.fullName = other.fullName;
-        this.position = other.position;
-        this.department = other.department;
-        this.age = other.age;
-        this.experienceYears = other.experienceYears;
-        this.salary = other.salary;
     }
 
     public String getFullName() {
@@ -70,7 +52,7 @@ public class Employee {
 
     public void setPosition(String position) {
         if (position == null || position.trim().isEmpty()) {
-            throw new IllegalArgumentException("Посада не може бути порожньою.");
+            throw new IllegalArgumentException("Посада працівника не може бути порожньою.");
         }
         this.position = position.trim();
     }
@@ -81,7 +63,7 @@ public class Employee {
 
     public void setDepartment(Department department) {
         if (department == null) {
-            throw new IllegalArgumentException("Відділ компанії не може дорівнювати null.");
+            throw new IllegalArgumentException("Відділ не може бути null.");
         }
         this.department = department;
     }
@@ -94,9 +76,6 @@ public class Employee {
         if (age < 16 || age > 100) {
             throw new IllegalArgumentException("Вік працівника має бути в межах від 16 до 100 років.");
         }
-        if (this.experienceYears > age - 14) {
-            throw new IllegalArgumentException("Вік не може суперечити вказаному стажу роботи.");
-        }
         this.age = age;
     }
 
@@ -105,11 +84,8 @@ public class Employee {
     }
 
     public void setExperienceYears(int experienceYears) {
-        if (experienceYears < 0) {
-            throw new IllegalArgumentException("Стаж роботи не може бути від'ємним.");
-        }
-        if (this.age > 0 && experienceYears > this.age - 14) {
-            throw new IllegalArgumentException("Стаж роботи не може перевищувати (вік - 14) років.");
+        if (experienceYears < 0 || experienceYears > 80) {
+            throw new IllegalArgumentException("Стаж роботи має бути в межах від 0 до 80 років.");
         }
         this.experienceYears = experienceYears;
     }
@@ -119,32 +95,63 @@ public class Employee {
     }
 
     public void setSalary(double salary) {
-        if (Double.isNaN(salary) || Double.isInfinite(salary) || salary < 0) {
-            throw new IllegalArgumentException("Заробітна плата не може бути від'ємною.");
+        if (salary < 0) {
+            throw new IllegalArgumentException("Зарплата не може бути від'ємною.");
         }
         this.salary = salary;
     }
 
     /**
-     * Обчислює базовий річний дохід працівника (12 місячних окладів).
+     * Обчислює річний дохід працівника.
      *
      * @return річний дохід
      */
     public double calculateAnnualIncome() {
-        return salary * 12;
+        return salary * 12.0;
+    }
+
+    /**
+     * Повертає текстову назву категорії працівника в ієрархії.
+     *
+     * @return категорія працівника
+     */
+    public abstract String getEmployeeCategory();
+
+    /**
+     * Порівнює працівників за ПІБ без урахування регістру (основний критерій),
+     * а у разі збігу ПІБ — за посадою та розміром зарплати для стабільності.
+     *
+     * @param other інший об'єкт ієрархії {@link Employee}
+     * @return від'ємне число, нуль або додатне число згідно з контрактом {@link Comparable}
+     */
+    @Override
+    public int compareTo(Employee other) {
+        if (other == null) {
+            throw new NullPointerException("Неможливо порівняти об'єкт Employee з null.");
+        }
+        int nameComparison = this.fullName.compareToIgnoreCase(other.fullName);
+        if (nameComparison != 0) {
+            return nameComparison;
+        }
+        int exactNameComparison = this.fullName.compareTo(other.fullName);
+        if (exactNameComparison != 0) {
+            return exactNameComparison;
+        }
+        int positionComparison = this.position.compareToIgnoreCase(other.position);
+        if (positionComparison != 0) {
+            return positionComparison;
+        }
+        return Double.compare(this.salary, other.salary);
     }
 
     @Override
     public String toString() {
-        return "Employee{" +
-                "fullName='" + fullName + '\'' +
-                ", position='" + position + '\'' +
-                ", department=" + department +
-                ", age=" + age +
-                ", experienceYears=" + experienceYears +
-                ", salary=" + salary +
-                ", annualIncome=" + calculateAnnualIncome() +
-                '}';
+        return "fullName='" + fullName + '\''
+                + ", position='" + position + '\''
+                + ", department=" + department
+                + ", age=" + age
+                + ", experienceYears=" + experienceYears
+                + ", salary=" + salary;
     }
 
     @Override
@@ -158,7 +165,7 @@ public class Employee {
         Employee employee = (Employee) o;
         return age == employee.age
                 && experienceYears == employee.experienceYears
-                && Double.compare(salary, employee.salary) == 0
+                && Double.compare(employee.salary, salary) == 0
                 && Objects.equals(fullName, employee.fullName)
                 && Objects.equals(position, employee.position)
                 && department == employee.department;

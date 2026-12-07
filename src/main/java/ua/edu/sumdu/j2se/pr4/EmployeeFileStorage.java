@@ -251,7 +251,7 @@ public class EmployeeFileStorage {
                 if (parts.length != 7) {
                     throw new IllegalArgumentException("Очікувалося 7 полів для EMPLOYEE");
                 }
-                return new Employee(fullName, position, department, age, experienceYears, salary);
+                return new StandardEmployee(fullName, position, department, age, experienceYears, salary);
 
             case "CONTRACT_EMPLOYEE":
                 if (parts.length != 9) {

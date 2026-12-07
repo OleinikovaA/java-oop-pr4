@@ -99,4 +99,9 @@ public class ContractEmployee extends Employee {
     public int hashCode() {
         return Objects.hash(super.hashCode(), contractMonths, hourlyRate);
     }
+
+    @Override
+    public String getEmployeeCategory() {
+        return "Контрактний працівник";
+    }
 }

@@ -95,4 +95,9 @@ public class Intern extends ContractEmployee {
     public int hashCode() {
         return Objects.hash(super.hashCode(), mentorName, university);
     }
+
+    @Override
+    public String getEmployeeCategory() {
+        return "Стажер";
+    }
 }

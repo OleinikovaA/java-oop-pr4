@@ -106,4 +106,9 @@ public class Manager extends FullTimeEmployee {
     public int hashCode() {
         return Objects.hash(super.hashCode(), teamSize, managementAllowance);
     }
+
+    @Override
+    public String getEmployeeCategory() {
+        return "Керівник відділу";
+    }
 }

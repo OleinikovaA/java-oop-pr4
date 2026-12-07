@@ -97,4 +97,9 @@ public class FullTimeEmployee extends Employee {
     public int hashCode() {
         return Objects.hash(super.hashCode(), annualBonusPercent, hasMedicalInsurance);
     }
+
+    @Override
+    public String getEmployeeCategory() {
+        return "Штатний працівник";
+    }
 }
