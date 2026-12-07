@@ -60,7 +60,7 @@ public class MainClass {
 
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Практична робота №14: Inner classes, interface Comparator");
+        System.out.println("  Лабораторна робота №15: Lambda expressions (Comparator)");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
@@ -76,8 +76,8 @@ public class MainClass {
     }
 
     /**
-     * Підменю вибору критерію сортування з використанням анонімних внутрішніх класів
-     * {@link Comparator} без застосування лямбда-виразів.
+     * Підменю вибору критерію сортування з використанням лямбда-виразів
+     * для реалізації інтерфейсу {@link Comparator}.
      *
      * @param scanner сканер для зчитування вибору користувача
      * @param company об'єкт компанії
@@ -100,41 +100,32 @@ public class MainClass {
             String sortChoice = scanner.nextLine().trim();
             switch (sortChoice) {
                 case "1":
-                    Comparator<Employee> bySalaryComparator = new Comparator<Employee>() {
-                        @Override
-                        public int compare(Employee o1, Employee o2) {
-                            int result = Double.compare(o1.getSalary(), o2.getSalary());
-                            if (result != 0) {
-                                return result;
-                            }
-                            return o1.compareTo(o2);
+                    Comparator<Employee> bySalaryComparator = (o1, o2) -> {
+                        int result = Double.compare(o1.getSalary(), o2.getSalary());
+                        if (result != 0) {
+                            return result;
                         }
+                        return o1.compareTo(o2);
                     };
                     company.printSortedCompanyReportBy(bySalaryComparator, "за зарплатою за зростанням");
                     break;
                 case "2":
-                    Comparator<Employee> byAgeComparator = new Comparator<Employee>() {
-                        @Override
-                        public int compare(Employee o1, Employee o2) {
-                            int result = Integer.compare(o1.getAge(), o2.getAge());
-                            if (result != 0) {
-                                return result;
-                            }
-                            return o1.compareTo(o2);
+                    Comparator<Employee> byAgeComparator = (o1, o2) -> {
+                        int result = Integer.compare(o1.getAge(), o2.getAge());
+                        if (result != 0) {
+                            return result;
                         }
+                        return o1.compareTo(o2);
                     };
                     company.printSortedCompanyReportBy(byAgeComparator, "за віком за зростанням");
                     break;
                 case "3":
-                    Comparator<Employee> byExperienceComparator = new Comparator<Employee>() {
-                        @Override
-                        public int compare(Employee o1, Employee o2) {
-                            int result = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
-                            if (result != 0) {
-                                return result;
-                            }
-                            return o1.compareTo(o2);
+                    Comparator<Employee> byExperienceComparator = (o1, o2) -> {
+                        int result = Integer.compare(o2.getExperienceYears(), o1.getExperienceYears());
+                        if (result != 0) {
+                            return result;
                         }
+                        return o1.compareTo(o2);
                     };
                     company.printSortedCompanyReportBy(byExperienceComparator, "за стажем за спаданням");
                     break;
