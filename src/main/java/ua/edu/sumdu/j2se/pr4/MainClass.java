@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас із консольним меню для керування компанією ({@link Company}),
- * додавання працівників із кількістю, пошуку за критеріями та збереження у файл.
+ * додавання працівників із кількістю, пошуку, сортування через {@link Comparable} та збереження у файл.
  */
 public class MainClass {
 
@@ -40,12 +40,15 @@ public class MainClass {
                     company.printCompanyReport();
                     break;
                 case "4":
+                    company.printSortedCompanyReport();
+                    break;
+                case "5":
                     storage.saveCompanyToFile(company, DATA_FILE);
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Помилка! Оберіть коректний пункт меню (1-4).");
+                    System.out.println("Помилка! Оберіть коректний пункт меню (1-5).");
                     break;
             }
         }
@@ -55,7 +58,7 @@ public class MainClass {
 
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Практична робота №11: Колекції, агрегація, класи-обгортки");
+        System.out.println("  Практична робота №13: Abstract classes, interfaces, Comparable");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
@@ -65,7 +68,8 @@ public class MainClass {
         System.out.println("1. Пошук об'єкта в компанії");
         System.out.println("2. Додати працівника до компанії (з урахуванням кількості)");
         System.out.println("3. Вивести інформацію про компанію та всіх працівників");
-        System.out.println("4. Завершити роботу програми (зі збереженням у файл)");
+        System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
+        System.out.println("5. Завершити роботу програми (зі збереженням у файл)");
         System.out.print("Ваш вибір: ");
     }
 
@@ -139,7 +143,7 @@ public class MainClass {
     private static Class<? extends Employee> readEmployeeClass(Scanner scanner) {
         while (true) {
             System.out.println("Оберіть тип працівника:");
-            System.out.println("  1. Employee (Базовий працівник)");
+            System.out.println("  1. StandardEmployee (Загальний спеціаліст)");
             System.out.println("  2. ContractEmployee (Контрактний працівник)");
             System.out.println("  3. FullTimeEmployee (Штатний працівник)");
             System.out.println("  4. Manager (Керівник відділу)");
@@ -148,7 +152,7 @@ public class MainClass {
             int choice = readInt(scanner, "Номер типу (0-5): ");
             switch (choice) {
                 case 1:
-                    return Employee.class;
+                    return StandardEmployee.class;
                 case 2:
                     return ContractEmployee.class;
                 case 3:
@@ -169,7 +173,7 @@ public class MainClass {
     private static void handleCreateObjectMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n--- Оберіть тип працівника для додавання ---");
-            System.out.println("1. Базовий працівник (Employee)");
+            System.out.println("1. Загальний спеціаліст (StandardEmployee)");
             System.out.println("2. Контрактний працівник (ContractEmployee)");
             System.out.println("3. Штатний працівник (FullTimeEmployee)");
             System.out.println("4. Керівник відділу (Manager)");
@@ -180,7 +184,7 @@ public class MainClass {
             String typeChoice = scanner.nextLine().trim();
             switch (typeChoice) {
                 case "1":
-                    createBaseEmployee(scanner, company);
+                    createStandardEmployee(scanner, company);
                     return;
                 case "2":
                     createContractEmployee(scanner, company);
@@ -204,9 +208,9 @@ public class MainClass {
         }
     }
 
-    private static void createBaseEmployee(Scanner scanner, Company company) {
+    private static void createStandardEmployee(Scanner scanner, Company company) {
         try {
-            System.out.println("\n--- Додавання Employee ---");
+            System.out.println("\n--- Додавання StandardEmployee ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
             String position = readNonEmptyString(scanner, "Посада: ");
             Department department = readDepartment(scanner);
@@ -215,9 +219,9 @@ public class MainClass {
             double salary = readDouble(scanner, "Зарплата: ");
             int quantity = readInt(scanner, "Кількість штатних одиниць: ");
 
-            Employee employee = new Employee(fullName, position, department, age, experienceYears, salary);
+            Employee employee = new StandardEmployee(fullName, position, department, age, experienceYears, salary);
             company.addNewEmployee(employee, quantity);
-            System.out.println("Працівника Employee успішно додано до компанії (кількість: " + quantity + ")!");
+            System.out.println("Працівника StandardEmployee успішно додано до компанії (кількість: " + quantity + ")!");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
         }
