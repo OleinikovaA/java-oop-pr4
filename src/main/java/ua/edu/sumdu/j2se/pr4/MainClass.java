@@ -1,23 +1,32 @@
 package ua.edu.sumdu.j2se.pr4;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
  * Драйвер-клас із консольним меню для керування компанією ({@link Company}),
- * додавання працівників із кількістю, пошуку за критеріями та збереження у файл.
+ * додавання працівників із кількістю, пошуку, збереження у файл та в БД через JDBC.
  */
 public class MainClass {
 
     private static final String DATA_FILE = "input.txt";
+    private static final String DEFAULT_DB_CONFIG = "db.properties";
 
     /**
-     * Точка входу в програму.
+     * Точка входу в програму. Шлях до конфігураційного файлу БД передається через {@code args[0]}.
      *
-     * @param args аргументи командного рядка
+     * @param args аргументи командного рядка (args[0] — шлях до db.properties)
      */
     public static void main(String[] args) {
         printHeader();
+
+        String configPath = (args != null && args.length > 0 && !args[0].trim().isEmpty())
+                ? args[0].trim()
+                : DEFAULT_DB_CONFIG;
+
+        DatabaseManager databaseManager = initDatabaseManager(configPath);
 
         EmployeeFileStorage storage = new EmployeeFileStorage();
         Company company = storage.loadCompanyFromFile(DATA_FILE);
@@ -34,7 +43,7 @@ public class MainClass {
                     handleSearchMenu(scanner, company);
                     break;
                 case "2":
-                    handleCreateObjectMenu(scanner, company);
+                    handleCreateObjectMenu(scanner, company, databaseManager);
                     break;
                 case "3":
                     company.printCompanyReport();
@@ -53,9 +62,51 @@ public class MainClass {
         scanner.close();
     }
 
+    /**
+     * Ініціалізує підключення до БД з файлу конфігурації та створює таблицю за потреби.
+     *
+     * @param configPath шлях до файлу налаштувань БД
+     * @return ініціалізований {@link DatabaseManager} або {@code null} у разі помилки
+     */
+    private static DatabaseManager initDatabaseManager(String configPath) {
+        try {
+            DatabaseManager manager = new DatabaseManager(configPath);
+            manager.initializeTable();
+            System.out.println("[JDBC] Підключення до БД налаштовано з файлу '" + configPath + "'.");
+            return manager;
+        } catch (IOException e) {
+            System.out.println("[JDBC Помилка конфігурації] Не вдалося прочитати '" + configPath + "': " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("[JDBC Помилка параметрів] " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("[JDBC Помилка БД] Не вдалося підключитися або створити таблицю: " + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * Зберігає створений об'єкт у базі даних через JDBC з обробкою {@link SQLException}.
+     *
+     * @param databaseManager менеджер БД
+     * @param employee        створений працівник
+     * @param quantity        кількість штатних одиниць
+     */
+    private static void persistEmployeeToDatabase(DatabaseManager databaseManager,
+                                                  Employee employee, int quantity) {
+        if (databaseManager == null) {
+            System.out.println("[JDBC] Збереження в БД пропущено (підключення не ініціалізовано).");
+            return;
+        }
+        try {
+            databaseManager.saveEmployee(employee, quantity);
+        } catch (SQLException e) {
+            System.out.println("[JDBC Помилка SQL] Не вдалося виконати INSERT у таблицю: " + e.getMessage());
+        }
+    }
+
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Практична робота №11: Колекції, агрегація, класи-обгортки");
+        System.out.println("  Практична робота №12: Збереження даних у базі даних (JDBC)");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
@@ -63,7 +114,7 @@ public class MainClass {
     private static void printMainMenu() {
         System.out.println("\n=== Головне меню ===");
         System.out.println("1. Пошук об'єкта в компанії");
-        System.out.println("2. Додати працівника до компанії (з урахуванням кількості)");
+        System.out.println("2. Додати працівника до компанії (та зберегти в БД)");
         System.out.println("3. Вивести інформацію про компанію та всіх працівників");
         System.out.println("4. Завершити роботу програми (зі збереженням у файл)");
         System.out.print("Ваш вибір: ");
@@ -166,7 +217,8 @@ public class MainClass {
         }
     }
 
-    private static void handleCreateObjectMenu(Scanner scanner, Company company) {
+    private static void handleCreateObjectMenu(Scanner scanner, Company company,
+                                               DatabaseManager databaseManager) {
         while (true) {
             System.out.println("\n--- Оберіть тип працівника для додавання ---");
             System.out.println("1. Базовий працівник (Employee)");
@@ -180,19 +232,19 @@ public class MainClass {
             String typeChoice = scanner.nextLine().trim();
             switch (typeChoice) {
                 case "1":
-                    createBaseEmployee(scanner, company);
+                    createBaseEmployee(scanner, company, databaseManager);
                     return;
                 case "2":
-                    createContractEmployee(scanner, company);
+                    createContractEmployee(scanner, company, databaseManager);
                     return;
                 case "3":
-                    createFullTimeEmployee(scanner, company);
+                    createFullTimeEmployee(scanner, company, databaseManager);
                     return;
                 case "4":
-                    createManager(scanner, company);
+                    createManager(scanner, company, databaseManager);
                     return;
                 case "5":
-                    createIntern(scanner, company);
+                    createIntern(scanner, company, databaseManager);
                     return;
                 case "0":
                     System.out.println("Повернення до головного меню...");
@@ -204,7 +256,8 @@ public class MainClass {
         }
     }
 
-    private static void createBaseEmployee(Scanner scanner, Company company) {
+    private static void createBaseEmployee(Scanner scanner, Company company,
+                                           DatabaseManager databaseManager) {
         try {
             System.out.println("\n--- Додавання Employee ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
@@ -218,12 +271,14 @@ public class MainClass {
             Employee employee = new Employee(fullName, position, department, age, experienceYears, salary);
             company.addNewEmployee(employee, quantity);
             System.out.println("Працівника Employee успішно додано до компанії (кількість: " + quantity + ")!");
+            persistEmployeeToDatabase(databaseManager, employee, quantity);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
         }
     }
 
-    private static void createContractEmployee(Scanner scanner, Company company) {
+    private static void createContractEmployee(Scanner scanner, Company company,
+                                               DatabaseManager databaseManager) {
         try {
             System.out.println("\n--- Додавання ContractEmployee ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
@@ -242,12 +297,14 @@ public class MainClass {
             );
             company.addNewEmployee(employee, quantity);
             System.out.println("Працівника ContractEmployee успішно додано до компанії (кількість: " + quantity + ")!");
+            persistEmployeeToDatabase(databaseManager, employee, quantity);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
         }
     }
 
-    private static void createFullTimeEmployee(Scanner scanner, Company company) {
+    private static void createFullTimeEmployee(Scanner scanner, Company company,
+                                               DatabaseManager databaseManager) {
         try {
             System.out.println("\n--- Додавання FullTimeEmployee ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
@@ -266,12 +323,14 @@ public class MainClass {
             );
             company.addNewEmployee(employee, quantity);
             System.out.println("Працівника FullTimeEmployee успішно додано до компанії (кількість: " + quantity + ")!");
+            persistEmployeeToDatabase(databaseManager, employee, quantity);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
         }
     }
 
-    private static void createManager(Scanner scanner, Company company) {
+    private static void createManager(Scanner scanner, Company company,
+                                      DatabaseManager databaseManager) {
         try {
             System.out.println("\n--- Додавання Manager ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
@@ -292,12 +351,14 @@ public class MainClass {
             );
             company.addNewEmployee(manager, quantity);
             System.out.println("Керівника Manager успішно додано до компанії (кількість: " + quantity + ")!");
+            persistEmployeeToDatabase(databaseManager, manager, quantity);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
         }
     }
 
-    private static void createIntern(Scanner scanner, Company company) {
+    private static void createIntern(Scanner scanner, Company company,
+                                     DatabaseManager databaseManager) {
         try {
             System.out.println("\n--- Додавання Intern ---");
             String fullName = readNonEmptyString(scanner, "ПІБ: ");
@@ -318,6 +379,7 @@ public class MainClass {
             );
             company.addNewEmployee(intern, quantity);
             System.out.println("Стажера Intern успішно додано до компанії (кількість: " + quantity + ")!");
+            persistEmployeeToDatabase(databaseManager, intern, quantity);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
         }
