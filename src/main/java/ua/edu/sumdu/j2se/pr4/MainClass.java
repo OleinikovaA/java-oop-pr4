@@ -6,8 +6,7 @@ import java.util.Scanner;
 
 /**
  * Драйвер-клас із консольним меню для керування компанією ({@link Company}),
- * додавання працівників із кількістю, пошуку, сортування через анонімні {@link Comparator}
- * та збереження у файл.
+ * додавання, модифікації, видалення, пошуку, сортування працівників та збереження у файл.
  */
 public class MainClass {
 
@@ -39,18 +38,24 @@ public class MainClass {
                     handleCreateObjectMenu(scanner, company);
                     break;
                 case "3":
-                    company.printCompanyReport();
+                    handleModifyEmployeeMenu(scanner, company);
                     break;
                 case "4":
-                    handleSortMenu(scanner, company);
+                    handleDeleteEmployeeMenu(scanner, company);
                     break;
                 case "5":
+                    company.printCompanyReport();
+                    break;
+                case "6":
+                    handleSortMenu(scanner, company);
+                    break;
+                case "7":
                     storage.saveCompanyToFile(company, DATA_FILE);
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Помилка! Оберіть коректний пункт меню (1-5).");
+                    System.out.println("Помилка! Оберіть коректний пункт меню (1-7).");
                     break;
             }
         }
@@ -60,7 +65,7 @@ public class MainClass {
 
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Лабораторна робота №15: Lambda expressions (Comparator)");
+        System.out.println("  Лабораторна робота №17: Modification and deletion in collections");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
@@ -69,19 +74,152 @@ public class MainClass {
         System.out.println("\n=== Головне меню ===");
         System.out.println("1. Пошук об'єкта в компанії");
         System.out.println("2. Додати працівника до компанії (з урахуванням кількості)");
-        System.out.println("3. Вивести інформацію про компанію та всіх працівників");
-        System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
-        System.out.println("5. Завершити роботу програми (зі збереженням у файл)");
+        System.out.println("3. Модифікувати працівника");
+        System.out.println("4. Видалити працівника");
+        System.out.println("5. Вивести інформацію про компанію та всіх працівників");
+        System.out.println("6. Вивести відсортовану інформацію про всі об'єкти");
+        System.out.println("7. Завершити роботу програми (зі збереженням у файл)");
         System.out.print("Ваш вибір: ");
     }
 
     /**
-     * Підменю вибору критерію сортування з використанням лямбда-виразів
-     * для реалізації інтерфейсу {@link Comparator}.
-     *
-     * @param scanner сканер для зчитування вибору користувача
-     * @param company об'єкт компанії
+     * Інтерактивний сценарій вибору працівника та модифікації його атрибута
+     * через метод {@link Company#update(Employee, Employee)}.
      */
+    private static void handleModifyEmployeeMenu(Scanner scanner, Company company) {
+        if (company.getUniqueRecordsCount() == 0) {
+            System.out.println("Колекція компанії порожня. Немає об'єктів для модифікації.");
+            return;
+        }
+
+        Employee existing = selectEmployeeForAction(scanner, company, "модифікації");
+        if (existing == null) {
+            return;
+        }
+
+        Employee updated = company.copyEmployee(existing);
+
+        System.out.println("\nОбраний об'єкт: [" + existing.getClass().getSimpleName() + "] " + existing);
+        System.out.println("Оберіть атрибут для зміни:");
+        System.out.println("1. ПІБ");
+        System.out.println("2. Посада");
+        System.out.println("3. Відділ (Department)");
+        System.out.println("4. Вік");
+        System.out.println("5. Стаж роботи (років)");
+        System.out.println("6. Місячна зарплата / оплата");
+        System.out.println("0. Скасувати");
+        System.out.print("Ваш вибір: ");
+
+        String attrChoice = scanner.nextLine().trim();
+        try {
+            switch (attrChoice) {
+                case "1":
+                    updated.setFullName(readNonEmptyString(scanner, "Нове ПІБ: "));
+                    break;
+                case "2":
+                    updated.setPosition(readNonEmptyString(scanner, "Нова посада: "));
+                    break;
+                case "3":
+                    updated.setDepartment(readDepartment(scanner));
+                    break;
+                case "4":
+                    updated.setAge(readInt(scanner, "Новий вік (16-100): "));
+                    break;
+                case "5":
+                    updated.setExperienceYears(readInt(scanner, "Новий стаж роботи (0-80): "));
+                    break;
+                case "6":
+                    updated.setSalary(readDouble(scanner, "Нова зарплата: "));
+                    break;
+                case "0":
+                    System.out.println("Модифікацію скасовано.");
+                    return;
+                default:
+                    System.out.println("Помилка! Некоректний вибір атрибута.");
+                    return;
+            }
+
+            boolean isUpdated = company.update(existing, updated);
+            if (isUpdated) {
+                System.out.println("Дані працівника успішно оновлено!");
+                System.out.println("Оновлений запис: [" + updated.getClass().getSimpleName() + "] " + updated);
+            } else {
+                System.out.println("Не вдалося оновити об'єкт: запис не знайдено в колекції.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка валідації нового значення: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Інтерактивний сценарій вибору працівника, підтвердження дії
+     * та видалення через метод {@link Company#delete(Employee)}.
+     */
+    private static void handleDeleteEmployeeMenu(Scanner scanner, Company company) {
+        if (company.getUniqueRecordsCount() == 0) {
+            System.out.println("Колекція компанії порожня. Немає об'єктів для видалення.");
+            return;
+        }
+
+        Employee target = selectEmployeeForAction(scanner, company, "видалення");
+        if (target == null) {
+            return;
+        }
+
+        System.out.println("\nВи обрали для видалення: " + target.toShortString());
+        boolean confirmed = readBoolean(scanner, "Підтвердити видалення? (true/false або так/ні): ");
+        if (!confirmed) {
+            System.out.println("Видалення скасовано користувачем.");
+            return;
+        }
+
+        boolean isDeleted = company.delete(target);
+        if (isDeleted) {
+            System.out.println("Об'єкт успішно видалено з колекції компанії.");
+        } else {
+            System.out.println("Не вдалося видалити об'єкт: запис не знайдено в колекції.");
+        }
+    }
+
+    /**
+     * Допоміжний метод вибору об'єкта працівника за порядковим номером у списку або за UUID.
+     */
+    private static Employee selectEmployeeForAction(Scanner scanner, Company company, String actionLabel) {
+        ArrayList<Employee> list = company.getEmployees();
+        System.out.println("\n--- Список працівників для " + actionLabel + " ---");
+        for (int i = 0; i < list.size(); i++) {
+            System.out.println((i + 1) + ". " + list.get(i).toShortString());
+        }
+        System.out.println("0. Повернутися до головного меню");
+        System.out.print("Введіть номер зі списку (1-" + list.size() + ") або UUID працівника: ");
+
+        String input = scanner.nextLine().trim();
+        if ("0".equals(input)) {
+            System.out.println("Операцію скасовано.");
+            return null;
+        }
+
+        try {
+            int index = Integer.parseInt(input);
+            if (index >= 1 && index <= list.size()) {
+                return list.get(index - 1);
+            }
+            System.out.println("Помилка! Працівника з номером " + index + " не знайдено.");
+            return null;
+        } catch (NumberFormatException ignored) {
+            try {
+                Employee byUuid = company.searchByUuid(input);
+                if (byUuid == null) {
+                    System.out.println("Об'єкт із вказаним UUID не знайдено.");
+                }
+                return byUuid;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Помилка! Введено некоректний номер або формат UUID.");
+                return null;
+            }
+        }
+    }
+
     private static void handleSortMenu(Scanner scanner, Company company) {
         if (company.getUniqueRecordsCount() == 0) {
             System.out.println("Колекція компанії порожня. Немає об'єктів для сортування.");
@@ -205,7 +343,7 @@ public class MainClass {
                     System.out.println("Повернення до головного меню...");
                     return;
                 default:
-                    System.out.println("Помилка! Оберіть пункт від 0 до 4.");
+                    System.out.println("Помилка! Оберіть пункт від 0 до 5.");
                     break;
             }
         }
