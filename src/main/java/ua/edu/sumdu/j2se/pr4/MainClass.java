@@ -3,6 +3,8 @@ package ua.edu.sumdu.j2se.pr4;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Scanner;
+import ua.edu.sumdu.j2se.pr4.exception.InvalidFieldValueException;
+import ua.edu.sumdu.j2se.pr4.exception.ObjectNotFoundException;
 
 /**
  * Драйвер-клас із консольним меню для керування компанією ({@link Company}),
@@ -65,7 +67,7 @@ public class MainClass {
 
     private static void printHeader() {
         System.out.println("============================================================");
-        System.out.println("  Лабораторна робота №17: Modification and deletion in collections");
+        System.out.println("  Лабораторна робота №18: Custom exceptions & unit tests");
         System.out.println("  Варіант: 4 | Виконала: Олейнікова Ангеліна");
         System.out.println("============================================================");
     }
@@ -143,17 +145,24 @@ public class MainClass {
             if (isUpdated) {
                 System.out.println("Дані працівника успішно оновлено!");
                 System.out.println("Оновлений запис: [" + updated.getClass().getSimpleName() + "] " + updated);
-            } else {
-                System.out.println("Не вдалося оновити об'єкт: запис не знайдено в колекції.");
             }
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка валідації поля: " + e.getMessage());
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка пошуку об'єкта: " + e.getMessage());
         } catch (IllegalArgumentException e) {
-            System.out.println("Помилка валідації нового значення: " + e.getMessage());
+            System.out.println("Помилка некоректного значення: " + e.getMessage());
         }
     }
 
     /**
      * Інтерактивний сценарій вибору працівника, підтвердження дії
      * та видалення через метод {@link Company#delete(Employee)}.
+     */
+    /**
+     * Інтерактивний сценарій вибору працівника, підтвердження дії
+     * та видалення через метод {@link Company#delete(Employee)}
+     * із перехопленням власних винятків.
      */
     private static void handleDeleteEmployeeMenu(Scanner scanner, Company company) {
         if (company.getUniqueRecordsCount() == 0) {
@@ -173,11 +182,15 @@ public class MainClass {
             return;
         }
 
-        boolean isDeleted = company.delete(target);
-        if (isDeleted) {
-            System.out.println("Об'єкт успішно видалено з колекції компанії.");
-        } else {
-            System.out.println("Не вдалося видалити об'єкт: запис не знайдено в колекції.");
+        try {
+            boolean isDeleted = company.delete(target);
+            if (isDeleted) {
+                System.out.println("Об'єкт успішно видалено з колекції компанії.");
+            }
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка видалення: " + e.getMessage());
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка переданих даних: " + e.getMessage());
         }
     }
 
