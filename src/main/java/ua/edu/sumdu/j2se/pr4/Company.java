@@ -405,6 +405,99 @@ public class Company {
         return null;
     }
 
+    /**
+     * Модифікує існуючий об'єкт працівника в колекції компанії, замінюючи його на новий екземпляр.
+     * Пошук виконується за допомогою {@link Employee#equals(Object)}.
+     *
+     * @param existingObject поточний об'єкт працівника в колекції
+     * @param newObject      новий об'єкт працівника з оновленими атрибутами
+     * @return {@code true}, якщо об'єкт знайдено та оновлено; {@code false}, якщо не знайдено або аргументи null
+     */
+    public boolean update(Employee existingObject, Employee newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees.get(i).equals(existingObject)) {
+                employees.set(i, newObject);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Видаляє вказаний об'єкт працівника з колекції компанії (синхронно оновлюючи список кількостей).
+     * Пошук виконується за допомогою {@link Employee#equals(Object)}.
+     *
+     * @param existingObject об'єкт працівника для видалення
+     * @return {@code true}, якщо об'єкт знайдено та видалено; {@code false}, якщо об'єкт не знайдено або null
+     */
+    public boolean delete(Employee existingObject) {
+        if (existingObject == null) {
+            return false;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees.get(i).equals(existingObject)) {
+                employees.remove(i);
+                quantities.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Створює копію об'єкта працівника зі збереженням його конкретного типу в ієрархії
+     * для подальшого безпечного оновлення атрибутів через {@link #update(Employee, Employee)}.
+     *
+     * @param source вихідний об'єкт працівника
+     * @return новий екземпляр того самого підкласу з ідентичними полями
+     */
+    public Employee copyEmployee(Employee source) {
+        if (source == null) {
+            throw new IllegalArgumentException("Вихідний об'єкт для копіювання не може бути null.");
+        }
+        if (source instanceof Manager) {
+            Manager m = (Manager) source;
+            return new Manager(
+                    m.getFullName(), m.getPosition(), m.getDepartment(),
+                    m.getAge(), m.getExperienceYears(), m.getSalary(),
+                    m.getAnnualBonusPercent(), m.isHasMedicalInsurance(),
+                    m.getTeamSize(), m.getManagementAllowance()
+            );
+        }
+        if (source instanceof FullTimeEmployee) {
+            FullTimeEmployee ft = (FullTimeEmployee) source;
+            return new FullTimeEmployee(
+                    ft.getFullName(), ft.getPosition(), ft.getDepartment(),
+                    ft.getAge(), ft.getExperienceYears(), ft.getSalary(),
+                    ft.getAnnualBonusPercent(), ft.isHasMedicalInsurance()
+            );
+        }
+        if (source instanceof Intern) {
+            Intern in = (Intern) source;
+            return new Intern(
+                    in.getFullName(), in.getPosition(), in.getDepartment(),
+                    in.getAge(), in.getExperienceYears(), in.getSalary(),
+                    in.getContractMonths(), in.getHourlyRate(),
+                    in.getMentorName(), in.getUniversity()
+            );
+        }
+        if (source instanceof ContractEmployee) {
+            ContractEmployee ce = (ContractEmployee) source;
+            return new ContractEmployee(
+                    ce.getFullName(), ce.getPosition(), ce.getDepartment(),
+                    ce.getAge(), ce.getExperienceYears(), ce.getSalary(),
+                    ce.getContractMonths(), ce.getHourlyRate()
+            );
+        }
+        return new StandardEmployee(
+                source.getFullName(), source.getPosition(), source.getDepartment(),
+                source.getAge(), source.getExperienceYears(), source.getSalary()
+        );
+    }
+
     @Override
     public String toString() {
         return "Company{name='" + name + '\''
