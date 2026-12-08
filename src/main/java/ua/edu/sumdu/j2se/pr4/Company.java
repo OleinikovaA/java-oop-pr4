@@ -3,6 +3,8 @@ package ua.edu.sumdu.j2se.pr4;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.UUID;
+import ua.edu.sumdu.j2se.pr4.exception.InvalidFieldValueException;
+import ua.edu.sumdu.j2se.pr4.exception.ObjectNotFoundException;
 
 /**
  * Клас-контейнер (агрегація), що представляє компанію та зберігає колекцію працівників
@@ -119,27 +121,24 @@ public class Company {
      * Додає працівника до компанії із зазначеною кількістю.
      * Якщо ідентичний об'єкт уже є в колекції, збільшує його кількість.
      *
-     * @param emp      об'єкт ієрархії {@link Employee}
+     * @param employee      об'єкт ієрархії {@link Employee}
      * @param quantity кількість працівників (має бути додатною)
      */
-    public void addNewEmployee(Employee emp, int quantity) {
-        if (emp == null) {
-            throw new IllegalArgumentException("Об'єкт працівника не може бути null");
+    public void addNewEmployee(Employee employee, int quantity) {
+        if (employee == null) {
+            throw new InvalidFieldValueException("Об'єкт працівника не може бути null.");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість працівників має бути більшою за 0");
+            throw new InvalidFieldValueException("Кількість працівників має бути більшою за 0.");
         }
-
         for (int i = 0; i < employees.size(); i++) {
-            if (employees.get(i).equals(emp)) {
-                Integer currentQty = quantities.get(i);
-                quantities.set(i, Integer.valueOf(currentQty.intValue() + quantity));
+            if (employees.get(i).equals(employee)) {
+                quantities.set(i, quantities.get(i) + quantity);
                 return;
             }
         }
-
-        employees.add(emp);
-        quantities.add(Integer.valueOf(quantity));
+        employees.add(employee);
+        quantities.add(quantity);
     }
 
     /**
@@ -407,15 +406,16 @@ public class Company {
 
     /**
      * Модифікує існуючий об'єкт працівника в колекції компанії, замінюючи його на новий екземпляр.
-     * Пошук виконується за допомогою {@link Employee#equals(Object)}.
      *
      * @param existingObject поточний об'єкт працівника в колекції
      * @param newObject      новий об'єкт працівника з оновленими атрибутами
-     * @return {@code true}, якщо об'єкт знайдено та оновлено; {@code false}, якщо не знайдено або аргументи null
+     * @return {@code true}, якщо об'єкт знайдено та оновлено
+     * @throws InvalidFieldValueException якщо передано {@code null}
+     * @throws ObjectNotFoundException    якщо об'єкт {@code existingObject} відсутній у колекції
      */
     public boolean update(Employee existingObject, Employee newObject) {
         if (existingObject == null || newObject == null) {
-            return false;
+            throw new InvalidFieldValueException("Об'єкти для оновлення не можуть бути null.");
         }
         for (int i = 0; i < employees.size(); i++) {
             if (employees.get(i).equals(existingObject)) {
@@ -423,19 +423,22 @@ public class Company {
                 return true;
             }
         }
-        return false;
+        throw new ObjectNotFoundException(
+                "Неможливо оновити запис: об'єкт '" + existingObject.getFullName() + "' не знайдено в компанії."
+        );
     }
 
     /**
      * Видаляє вказаний об'єкт працівника з колекції компанії (синхронно оновлюючи список кількостей).
-     * Пошук виконується за допомогою {@link Employee#equals(Object)}.
      *
      * @param existingObject об'єкт працівника для видалення
-     * @return {@code true}, якщо об'єкт знайдено та видалено; {@code false}, якщо об'єкт не знайдено або null
+     * @return {@code true}, якщо об'єкт знайдено та видалено
+     * @throws InvalidFieldValueException якщо передано {@code null}
+     * @throws ObjectNotFoundException    якщо об'єкт {@code existingObject} відсутній у колекції
      */
     public boolean delete(Employee existingObject) {
         if (existingObject == null) {
-            return false;
+            throw new InvalidFieldValueException("Об'єкт для видалення не може бути null.");
         }
         for (int i = 0; i < employees.size(); i++) {
             if (employees.get(i).equals(existingObject)) {
@@ -444,7 +447,9 @@ public class Company {
                 return true;
             }
         }
-        return false;
+        throw new ObjectNotFoundException(
+                "Неможливо видалити запис: об'єкт '" + existingObject.getFullName() + "' не знайдено в компанії."
+        );
     }
 
     /**

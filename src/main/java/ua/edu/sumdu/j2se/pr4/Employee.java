@@ -2,6 +2,7 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.Objects;
 import java.util.UUID;
+import ua.edu.sumdu.j2se.pr4.exception.InvalidFieldValueException;
 
 /**
  * Абстрактний базовий клас, що описує загальні характеристики працівника компанії
@@ -48,7 +49,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setFullName(String fullName) {
         if (fullName == null || fullName.trim().isEmpty()) {
-            throw new IllegalArgumentException("ПІБ працівника не може бути порожнім.");
+            throw new InvalidFieldValueException("ПІБ працівника не може бути порожнім.");
         }
         this.fullName = fullName.trim();
     }
@@ -59,7 +60,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setPosition(String position) {
         if (position == null || position.trim().isEmpty()) {
-            throw new IllegalArgumentException("Посада працівника не може бути порожньою.");
+            throw new InvalidFieldValueException("Посада працівника не може бути порожньою.");
         }
         this.position = position.trim();
     }
@@ -70,7 +71,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setDepartment(Department department) {
         if (department == null) {
-            throw new IllegalArgumentException("Відділ не може бути null.");
+            throw new InvalidFieldValueException("Відділ не може бути null.");
         }
         this.department = department;
     }
@@ -81,7 +82,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setAge(int age) {
         if (age < 16 || age > 100) {
-            throw new IllegalArgumentException("Вік працівника має бути в межах від 16 до 100 років.");
+            throw new InvalidFieldValueException("Вік працівника має бути в межах від 16 до 100 років.");
         }
         this.age = age;
     }
@@ -92,7 +93,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setExperienceYears(int experienceYears) {
         if (experienceYears < 0 || experienceYears > 80) {
-            throw new IllegalArgumentException("Стаж роботи має бути в межах від 0 до 80 років.");
+            throw new InvalidFieldValueException("Стаж роботи має бути в межах від 0 до 80 років.");
         }
         this.experienceYears = experienceYears;
     }
@@ -103,7 +104,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setSalary(double salary) {
         if (salary < 0) {
-            throw new IllegalArgumentException("Зарплата не може бути від'ємною.");
+            throw new InvalidFieldValueException("Зарплата не може бути від'ємною.");
         }
         this.salary = salary;
     }
