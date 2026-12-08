@@ -145,4 +145,31 @@ class CompanyTest {
         assertNull(company.searchByUuid("00000000-0000-0000-0000-000000000000"));
         assertThrows(IllegalArgumentException.class, () -> company.searchByUuid("not-a-valid-uuid"));
     }
+
+    @Test
+    void shouldUpdateAndDeleteEmployeesCorrectlyAndHandleMissingOrEmptyCases() {
+        Employee existing = company.getEmployees().get(0);
+        Employee updated = company.copyEmployee(existing);
+        updated.setSalary(99000.0);
+        updated.setPosition("Головний архітектор");
+
+        assertTrue(company.update(existing, updated));
+        assertEquals(99000.0, company.getEmployees().get(0).getSalary());
+        assertEquals("Головний архітектор", company.getEmployees().get(0).getPosition());
+
+        Employee nonExistent = new StandardEmployee("Невідомий Тест", "Інженер", Department.IT, 25, 1, 20000.0);
+        assertFalse(company.update(nonExistent, updated));
+        assertFalse(company.update(null, updated));
+        assertFalse(company.update(updated, null));
+
+        int initialUnique = company.getUniqueRecordsCount();
+        assertTrue(company.delete(updated));
+        assertEquals(initialUnique - 1, company.getUniqueRecordsCount());
+        assertFalse(company.delete(nonExistent));
+        assertFalse(company.delete(null));
+
+        Company emptyCompany = new Company("EmptyCorp", "IT", "Суми");
+        assertFalse(emptyCompany.update(nonExistent, updated));
+        assertFalse(emptyCompany.delete(nonExistent));
+    }
 }
