@@ -154,6 +154,7 @@ public class MainClass {
             System.out.println("2. Пошук за відділом (Department)");
             System.out.println("3. Пошук за діапазоном зарплати");
             System.out.println("4. Пошук за типом працівника (класом ієрархії)");
+            System.out.println("5. Пошук за UUID");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Оберіть критерій пошуку: ");
 
@@ -184,6 +185,20 @@ public class MainClass {
                     if (targetClass != null) {
                         ArrayList<Employee> byType = company.searchByClassType(targetClass);
                         printSearchResults(byType, "за типом " + targetClass.getSimpleName());
+                    }
+                    break;
+                case "5":
+                    String uuidInput = readNonEmptyString(scanner, "Введіть UUID працівника: ");
+                    try {
+                        Employee foundByUuid = company.searchByUuid(uuidInput);
+                        if (foundByUuid != null) {
+                            System.out.println("\n=== Знайдений об'єкт за UUID ===");
+                            System.out.println("[" + foundByUuid.getClass().getSimpleName() + "] " + foundByUuid);
+                        } else {
+                            System.out.println("Працівника з таким UUID не знайдено.");
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Помилка! Некоректний формат UUID: " + e.getMessage());
                     }
                     break;
                 case "0":

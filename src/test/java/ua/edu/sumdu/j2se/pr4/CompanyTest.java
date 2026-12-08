@@ -132,4 +132,17 @@ class CompanyTest {
         assertEquals("Авраменко Дмитро", equalFieldsSorted.get(0).getFullName());
         assertEquals("Бондаренко Ірина", equalFieldsSorted.get(1).getFullName());
     }
+
+    @Test
+    void shouldFindEmployeeByUuidAndHandleInvalidUuid() {
+        Employee target = company.getEmployees().get(0);
+        assertTrue(target instanceof Identifiable);
+        assertNotNull(target.getUuid());
+
+        Employee found = company.searchByUuid(target.getUuid().toString());
+        assertSame(target, found);
+
+        assertNull(company.searchByUuid("00000000-0000-0000-0000-000000000000"));
+        assertThrows(IllegalArgumentException.class, () -> company.searchByUuid("not-a-valid-uuid"));
+    }
 }

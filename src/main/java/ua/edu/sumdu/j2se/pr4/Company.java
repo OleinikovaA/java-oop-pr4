@@ -2,6 +2,7 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Клас-контейнер (агрегація), що представляє компанію та зберігає колекцію працівників
@@ -381,6 +382,27 @@ public class Company {
                     + " | " + emp.getEmployeeCategory() + "] " + emp.toString());
         }
         System.out.println("Всього відсортовано унікальних позицій: " + sorted.size());
+    }
+
+    /**
+     * Виконує пошук працівника в компанії за рядковим поданням {@link UUID}.
+     *
+     * @param uuidString рядок із UUID
+     * @return знайдений об'єкт {@link Employee} або {@code null}, якщо не знайдено
+     * @throws IllegalArgumentException якщо рядок має некоректний формат UUID
+     */
+    public Employee searchByUuid(String uuidString) {
+        if (uuidString == null || uuidString.trim().isEmpty()) {
+            throw new IllegalArgumentException("Рядок UUID не може бути порожнім.");
+        }
+        UUID targetUuid = UUID.fromString(uuidString.trim());
+        for (int i = 0; i < employees.size(); i++) {
+            Employee emp = employees.get(i);
+            if (targetUuid.equals(emp.getUuid())) {
+                return emp;
+            }
+        }
+        return null;
     }
 
     @Override

@@ -1,13 +1,15 @@
 package ua.edu.sumdu.j2se.pr4;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Абстрактний базовий клас, що описує загальні характеристики працівника компанії
  * та визначає природний порядок сортування за ПІБ ({@link Comparable}).
  */
-public abstract class Employee implements Comparable<Employee> {
+public abstract class Employee implements Comparable<Employee>, Identifiable {
 
+    private final UUID uuid;
     private String fullName;
     private String position;
     private Department department;
@@ -15,24 +17,29 @@ public abstract class Employee implements Comparable<Employee> {
     private int experienceYears;
     private double salary;
 
-    /**
-     * Конструктор із параметрами для ініціалізації базових полів працівника.
-     *
-     * @param fullName        ПІБ працівника
-     * @param position        посада
-     * @param department      відділ ({@link Department})
-     * @param age             вік (16–100 років)
-     * @param experienceYears стаж роботи у роках
-     * @param salary          місячна заробітна плата
-     */
     public Employee(String fullName, String position, Department department,
                     int age, int experienceYears, double salary) {
+        this.uuid = UUID.randomUUID();
         setFullName(fullName);
         setPosition(position);
         setDepartment(department);
         setAge(age);
         setExperienceYears(experienceYears);
         setSalary(salary);
+    }
+
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    /**
+     * Повертає стисле подання об'єкта (тип, ПІБ та UUID) для списків.
+     *
+     * @return короткий рядок опису працівника
+     */
+    public String toShortString() {
+        return getClass().getSimpleName() + ": " + fullName + " | UUID: " + uuid;
     }
 
     public String getFullName() {
@@ -146,7 +153,8 @@ public abstract class Employee implements Comparable<Employee> {
 
     @Override
     public String toString() {
-        return "fullName='" + fullName + '\''
+        return "uuid=" + uuid
+                + ", fullName='" + fullName + '\''
                 + ", position='" + position + '\''
                 + ", department=" + department
                 + ", age=" + age
