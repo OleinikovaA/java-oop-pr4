@@ -3,6 +3,8 @@ package ua.edu.sumdu.j2se.pr4;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import ua.edu.sumdu.j2se.pr4.exception.InvalidFieldValueException;
+import ua.edu.sumdu.j2se.pr4.exception.ObjectNotFoundException;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -147,7 +149,7 @@ class CompanyTest {
     }
 
     @Test
-    void shouldUpdateAndDeleteEmployeesCorrectlyAndHandleMissingOrEmptyCases() {
+    void shouldUpdateAndDeleteEmployeesCorrectlyAndThrowCustomExceptions() {
         Employee existing = company.getEmployees().get(0);
         Employee updated = company.copyEmployee(existing);
         updated.setSalary(99000.0);
@@ -158,18 +160,18 @@ class CompanyTest {
         assertEquals("Головний архітектор", company.getEmployees().get(0).getPosition());
 
         Employee nonExistent = new StandardEmployee("Невідомий Тест", "Інженер", Department.IT, 25, 1, 20000.0);
-        assertFalse(company.update(nonExistent, updated));
-        assertFalse(company.update(null, updated));
-        assertFalse(company.update(updated, null));
+        assertThrows(ObjectNotFoundException.class, () -> company.update(nonExistent, updated));
+        assertThrows(InvalidFieldValueException.class, () -> company.update(null, updated));
+        assertThrows(InvalidFieldValueException.class, () -> company.update(updated, null));
 
         int initialUnique = company.getUniqueRecordsCount();
         assertTrue(company.delete(updated));
         assertEquals(initialUnique - 1, company.getUniqueRecordsCount());
-        assertFalse(company.delete(nonExistent));
-        assertFalse(company.delete(null));
+        assertThrows(ObjectNotFoundException.class, () -> company.delete(nonExistent));
+        assertThrows(InvalidFieldValueException.class, () -> company.delete(null));
 
         Company emptyCompany = new Company("EmptyCorp", "IT", "Суми");
-        assertFalse(emptyCompany.update(nonExistent, updated));
-        assertFalse(emptyCompany.delete(nonExistent));
+        assertThrows(ObjectNotFoundException.class, () -> emptyCompany.update(nonExistent, updated));
+        assertThrows(ObjectNotFoundException.class, () -> emptyCompany.delete(nonExistent));
     }
 }
